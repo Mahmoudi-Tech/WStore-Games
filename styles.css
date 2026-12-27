@@ -1497,6 +1497,608 @@ html[dir="ltr"] .community-card:hover .community-arrow {
   transform: translateY(0);
 }
 
+/* Discount Coupons Section */
+.section-header-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.2rem;
+}
+
+.section-header-inline {
+  margin-bottom: 0;
+  text-align: start;
+  max-width: 720px;
+}
+
+.section-header-inline .section-subtitle {
+  margin-inline: 0;
+}
+
+.coupons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1.25rem;
+}
+
+.coupon-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--grad-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.45rem;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.coupon-card::before,
+.coupon-card::after {
+  content: "";
+  position: absolute;
+  top: 52%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg-dark);
+  border: 1px solid var(--border-strong);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.coupon-card::before { inset-inline-start: -12px; }
+.coupon-card::after { inset-inline-end: -12px; }
+
+.coupon-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--brand-primary);
+  box-shadow: var(--shadow-glow), var(--shadow-card);
+}
+
+.coupon-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.coupon-value-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--brand-primary), #9BD00A);
+  color: #08090D;
+  font-weight: 700;
+  font-size: 1.05rem;
+  box-shadow: 0 6px 20px rgba(190, 238, 17, 0.26);
+}
+
+.coupon-expiry {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.coupon-note {
+  margin: 0 0 0.85rem;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+.coupon-meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-bottom: 1rem;
+}
+
+.coupon-tag {
+  font-size: 0.76rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: rgba(8, 9, 13, 0.7);
+  border: 1px solid var(--border-color);
+  color: var(--brand-silver);
+}
+
+.coupon-divider {
+  border: 0;
+  border-top: 1px dashed rgba(190, 238, 17, 0.34);
+  margin: 0.25rem 0 1rem;
+}
+
+.coupon-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: rgba(8, 9, 13, 0.85);
+  border: 1px solid rgba(190, 238, 17, 0.36);
+  border-radius: 14px;
+  padding: 0.55rem 0.6rem 0.55rem 0.85rem;
+}
+
+.coupon-code-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--brand-primary);
+  direction: ltr;
+  word-break: break-all;
+}
+
+.btn-copy-code {
+  flex-shrink: 0;
+  padding: 0.48rem 0.95rem;
+  border-radius: 10px;
+  background: rgba(190, 238, 17, 0.14);
+  border: 1px solid rgba(190, 238, 17, 0.45);
+  color: var(--brand-primary);
+  font-weight: 700;
+  font-size: 0.82rem;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.btn-copy-code:hover {
+  background: var(--brand-primary);
+  color: #08090D;
+}
+
+.btn-copy-code.copied {
+  background: var(--accent-green);
+  border-color: var(--accent-green);
+  color: #08090D;
+}
+
+.empty-state-card {
+  grid-column: 1 / -1;
+  text-align: center;
+  background: var(--grad-surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 2.1rem 1.4rem;
+  color: var(--text-secondary);
+}
+
+.empty-state-card strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 1.06rem;
+  margin-bottom: 0.35rem;
+}
+
+/* Order Tracking Console */
+.track-console {
+  max-width: 820px;
+  margin: 0 auto 2rem;
+  background: var(--grad-surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: clamp(1.25rem, 3vw, 1.85rem);
+  box-shadow: var(--shadow-glow), var(--shadow-card);
+}
+
+.track-form {
+  display: flex;
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+.track-input-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.track-input-icon {
+  position: absolute;
+  inset-inline-start: 1rem;
+  width: 20px;
+  height: 20px;
+  color: var(--brand-primary);
+  pointer-events: none;
+}
+
+.track-input {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 16px;
+  border: 1px solid var(--border-color);
+  background: rgba(8, 9, 13, 0.86);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1rem;
+  padding-block: 0.75rem;
+  padding-inline-start: 3rem;
+  padding-inline-end: 2.6rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.track-input::placeholder {
+  color: var(--text-muted);
+}
+
+.track-input:focus {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(190, 238, 17, 0.16);
+}
+
+.track-clear-btn {
+  position: absolute;
+  inset-inline-end: 0.55rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--brand-silver);
+  font-size: 1.25rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+.track-clear-btn:hover {
+  background: rgba(255, 51, 102, 0.22);
+  color: var(--accent-red);
+}
+
+.track-submit-btn {
+  flex-shrink: 0;
+  min-height: 54px;
+  padding-inline: 1.6rem;
+  border-radius: 16px;
+}
+
+.track-privacy-note {
+  margin: 0.85rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.track-results {
+  max-width: 900px;
+  margin-inline: auto;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.track-count-banner {
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--accent-green);
+}
+
+/* Official Invoice Card */
+.invoice-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--grad-surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: clamp(1.35rem, 3vw, 2.2rem);
+  box-shadow: var(--shadow-card);
+}
+
+.invoice-card::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 5px;
+  background: var(--grad-spectrum);
+}
+
+.invoice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.invoice-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.invoice-brand img {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--brand-primary);
+  background: #000;
+}
+
+.invoice-brand strong {
+  display: block;
+  font-size: 1.15rem;
+  color: var(--brand-primary);
+}
+
+.invoice-brand small {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.invoice-id-block {
+  text-align: end;
+}
+
+.invoice-number {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  direction: ltr;
+}
+
+.invoice-date {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-top: 0.2rem;
+}
+
+.invoice-status-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.2rem;
+  border-radius: var(--radius-md);
+  background: rgba(8, 9, 13, 0.72);
+  border: 1px solid var(--border-color);
+}
+
+.invoice-status-copy h4 {
+  margin: 0 0 0.2rem;
+  font-size: 1.08rem;
+  color: var(--text-primary);
+}
+
+.invoice-status-copy p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-top: 0.8rem;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--accent-blue), var(--brand-primary), var(--accent-green));
+  transition: width 0.5s ease;
+}
+
+.progress-fill.is-rejected {
+  background: var(--accent-red);
+}
+
+/* 4-Step Tracking Timeline */
+.tracking-timeline {
+  margin: 1.45rem 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.timeline-step {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 0.9rem;
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius-md);
+  background: rgba(8, 9, 13, 0.58);
+  border: 1px solid var(--border-color);
+}
+
+.timeline-step.is-completed {
+  border-color: rgba(0, 230, 118, 0.42);
+  background: rgba(0, 230, 118, 0.06);
+}
+
+.timeline-step.is-active {
+  border-color: var(--brand-primary);
+  background: rgba(190, 238, 17, 0.08);
+  box-shadow: 0 0 24px rgba(190, 238, 17, 0.12);
+}
+
+.timeline-step.is-failed {
+  border-color: rgba(255, 51, 102, 0.5);
+  background: rgba(255, 51, 102, 0.08);
+}
+
+.step-marker {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.92rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.timeline-step.is-completed .step-marker {
+  background: var(--accent-green);
+  color: #08090D;
+  border-color: var(--accent-green);
+}
+
+.timeline-step.is-active .step-marker {
+  background: var(--brand-primary);
+  color: #08090D;
+  border-color: var(--brand-primary);
+}
+
+.timeline-step.is-failed .step-marker {
+  background: var(--accent-red);
+  color: #fff;
+  border-color: var(--accent-red);
+}
+
+.step-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.step-header h5 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--text-primary);
+}
+
+.step-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.18rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--brand-silver);
+}
+
+.timeline-step.is-completed .step-badge {
+  background: rgba(0, 230, 118, 0.16);
+  color: var(--accent-green);
+}
+
+.timeline-step.is-active .step-badge {
+  background: rgba(190, 238, 17, 0.18);
+  color: var(--brand-primary);
+}
+
+.timeline-step.is-failed .step-badge {
+  background: rgba(255, 51, 102, 0.18);
+  color: var(--accent-red);
+}
+
+.step-sub {
+  margin: 0.25rem 0 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--brand-silver);
+}
+
+.step-detail {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* Invoice Details Grid */
+.invoice-table {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background: rgba(8, 9, 13, 0.72);
+}
+
+.invoice-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.92rem;
+}
+
+.invoice-row:last-child {
+  border-bottom: 0;
+}
+
+.invoice-row-label {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.invoice-row-value {
+  color: var(--text-primary);
+  font-weight: 700;
+  text-align: end;
+  word-break: break-word;
+}
+
+.invoice-row.is-discount .invoice-row-value {
+  color: var(--accent-green);
+}
+
+.invoice-row.is-total {
+  background: rgba(190, 238, 17, 0.08);
+  border-top: 1px solid rgba(190, 238, 17, 0.32);
+}
+
+.invoice-row.is-total .invoice-row-label {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+.invoice-row.is-total .invoice-row-value {
+  color: var(--brand-primary);
+  font-size: 1.2rem;
+}
+
+.invoice-note-box {
+  margin-top: 1rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: rgba(0, 229, 255, 0.07);
+  border: 1px solid rgba(0, 229, 255, 0.32);
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.invoice-note-box strong {
+  color: var(--accent-blue);
+  margin-inline-end: 0.4rem;
+}
+
+.invoice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
   .hero-grid { grid-template-columns: 1fr; text-align: center; }
@@ -1535,6 +2137,7 @@ html[dir="ltr"] .community-card:hover .community-arrow {
   .community-grid { grid-template-columns: 1fr; }
   .chip-top { inset-inline-start: 0; }
   .chip-bottom { inset-inline-end: 0; }
+  .section-header-row { align-items: stretch; }
 }
 
 @media (max-width: 560px) {
@@ -1543,6 +2146,11 @@ html[dir="ltr"] .community-card:hover .community-arrow {
   .ribbon-divider { display: none; }
   .hero-stats-ribbon { display: grid; grid-template-columns: repeat(2, 1fr); text-align: center; }
   .footer-inner { flex-direction: column; text-align: center; }
+  .track-form { flex-direction: column; }
+  .track-submit-btn { width: 100%; }
+  .invoice-id-block { text-align: start; }
+  .invoice-row { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+  .invoice-row-value { text-align: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1550,3 +2158,31 @@ html[dir="ltr"] .community-card:hover .community-arrow {
   .reveal { opacity: 1; transform: none; transition: none; }
   .aurora, .radar-ring, .emblem-aura, .hud-chip, .pulse-dot, .shimmer-text, .btn-shine::after, .marquee-track, .skeleton-card, .spin { animation: none; }
 }
+
+@media print {
+  body { background: #fff !important; color: #111 !important; }
+  .ambient-layer, .site-header, .hero, .marquee-strip, #showcase, #discounts, #features, #download, #updates, #community, .site-footer, .track-console, .invoice-actions, .scroll-top-btn, .toast, .scroll-progress, .lightbox {
+    display: none !important;
+  }
+  #track { padding: 0 !important; }
+  .invoice-card {
+    background: #fff !important;
+    color: #111 !important;
+    border: 1px solid #333 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .invoice-card::before { display: none; }
+  .invoice-status-hero, .timeline-step, .invoice-table, .invoice-row.is-total {
+    background: #f8f8f8 !important;
+    color: #111 !important;
+    border-color: #bbb !important;
+  }
+  .invoice-brand strong, .invoice-number, .step-header h5, .invoice-row-value, .invoice-row.is-total .invoice-row-value {
+    color: #111 !important;
+  }
+  .invoice-row-label, .step-detail, .step-sub, .invoice-date, .invoice-brand small {
+    color: #444 !important;
+  }
+}
+
