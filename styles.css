@@ -2159,30 +2159,325 @@ html[dir="ltr"] .community-card:hover .community-arrow {
   .aurora, .radar-ring, .emblem-aura, .hud-chip, .pulse-dot, .shimmer-text, .btn-shine::after, .marquee-track, .skeleton-card, .spin { animation: none; }
 }
 
+@page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
 @media print {
-  body { background: #fff !important; color: #111 !important; }
-  .ambient-layer, .site-header, .hero, .marquee-strip, #showcase, #discounts, #features, #download, #updates, #community, .site-footer, .track-console, .invoice-actions, .scroll-top-btn, .toast, .scroll-progress, .lightbox {
+  html,
+  body {
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #111 !important;
+    font-size: 12px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .ambient-layer,
+  .site-header,
+  .hero,
+  .marquee-strip,
+  #showcase,
+  #discounts,
+  #features,
+  #download,
+  #updates,
+  #community,
+  .site-footer,
+  .track-console,
+  .track-count-banner,
+  #track .section-header,
+  .invoice-actions,
+  .scroll-top-btn,
+  .toast,
+  .scroll-progress,
+  .lightbox {
     display: none !important;
   }
-  #track { padding: 0 !important; }
+
+  body.printing-single-invoice .invoice-card:not(.print-target) {
+    display: none !important;
+  }
+
+  main,
+  #track,
+  #track .container,
+  .track-results {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
   .invoice-card {
     background: #fff !important;
     color: #111 !important;
-    border: 1px solid #333 !important;
+    border: 1.5px solid #1f2430 !important;
+    border-radius: 10px !important;
     box-shadow: none !important;
-    break-inside: avoid;
+    padding: 14px 16px !important;
+    margin: 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
-  .invoice-card::before { display: none; }
-  .invoice-status-hero, .timeline-step, .invoice-table, .invoice-row.is-total {
-    background: #f8f8f8 !important;
+
+  .invoice-card::before {
+    display: block !important;
+    height: 4px !important;
+    background: #1f2430 !important;
+  }
+
+  .invoice-head {
+    padding-bottom: 10px !important;
+    margin-bottom: 0 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .invoice-brand img {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+    border: 1px solid #1f2430 !important;
+  }
+
+  .invoice-brand strong {
+    font-size: 16px !important;
     color: #111 !important;
-    border-color: #bbb !important;
   }
-  .invoice-brand strong, .invoice-number, .step-header h5, .invoice-row-value, .invoice-row.is-total .invoice-row-value {
-    color: #111 !important;
-  }
-  .invoice-row-label, .step-detail, .step-sub, .invoice-date, .invoice-brand small {
+
+  .invoice-brand small {
+    font-size: 11px !important;
     color: #444 !important;
   }
+
+  .invoice-number {
+    font-size: 14px !important;
+    color: #111 !important;
+  }
+
+  .invoice-date {
+    font-size: 11px !important;
+    color: #444 !important;
+    margin-top: 2px !important;
+  }
+
+  .invoice-status-hero {
+    background: #f5f7fa !important;
+    color: #111 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    margin-top: 10px !important;
+    padding: 8px 12px !important;
+    gap: 6px !important;
+  }
+
+  .invoice-status-copy h4 {
+    font-size: 13px !important;
+    color: #111 !important;
+    margin: 0 !important;
+  }
+
+  .invoice-status-copy p {
+    font-size: 11px !important;
+    color: #444 !important;
+  }
+
+  .status-pill {
+    font-size: 10.5px !important;
+    padding: 2px 9px !important;
+    background: #e9f7ef !important;
+    color: #0b5d33 !important;
+    border: 1px solid #8bd0aa !important;
+  }
+
+  .status-pill.status-warn {
+    background: #fdecec !important;
+    color: #8f1d32 !important;
+    border-color: #e49ba8 !important;
+  }
+
+  .status-pill.status-neutral {
+    background: #edf1f7 !important;
+    color: #243044 !important;
+    border-color: #c2cbd9 !important;
+  }
+
+  .progress-track {
+    height: 6px !important;
+    margin-top: 6px !important;
+    background: #e2e8f0 !important;
+  }
+
+  .progress-fill {
+    background: #16a34a !important;
+  }
+
+  .progress-fill.is-rejected {
+    background: #dc2626 !important;
+  }
+
+  .tracking-timeline {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    margin: 10px 0 !important;
+  }
+
+  .timeline-step {
+    display: grid !important;
+    grid-template-columns: 24px 1fr !important;
+    gap: 7px !important;
+    padding: 7px 9px !important;
+    border-radius: 7px !important;
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .timeline-step.is-completed {
+    background: #f2fbf6 !important;
+    border-color: #86c9a2 !important;
+  }
+
+  .timeline-step.is-active {
+    background: #f7fce6 !important;
+    border-color: #84a90b !important;
+  }
+
+  .timeline-step.is-failed {
+    background: #fef2f4 !important;
+    border-color: #e598a6 !important;
+  }
+
+  .step-marker {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 11px !important;
+    background: #e2e8f0 !important;
+    color: #111 !important;
+    border: 1px solid #94a3b8 !important;
+  }
+
+  .timeline-step.is-completed .step-marker {
+    background: #16a34a !important;
+    color: #fff !important;
+    border-color: #16a34a !important;
+  }
+
+  .timeline-step.is-active .step-marker {
+    background: #658405 !important;
+    color: #fff !important;
+    border-color: #658405 !important;
+  }
+
+  .timeline-step.is-failed .step-marker {
+    background: #dc2626 !important;
+    color: #fff !important;
+    border-color: #dc2626 !important;
+  }
+
+  .step-header {
+    gap: 4px !important;
+  }
+
+  .step-header h5 {
+    font-size: 11.5px !important;
+    color: #111 !important;
+  }
+
+  .step-badge {
+    font-size: 9.5px !important;
+    padding: 1px 6px !important;
+    background: #e2e8f0 !important;
+    color: #222 !important;
+  }
+
+  .step-sub {
+    font-size: 10.5px !important;
+    color: #333 !important;
+    margin: 2px 0 1px !important;
+  }
+
+  .step-detail {
+    font-size: 10px !important;
+    line-height: 1.38 !important;
+    color: #444 !important;
+  }
+
+  .invoice-table {
+    background: #fff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    margin: 0 !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .invoice-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 6px 11px !important;
+    font-size: 11.5px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+  }
+
+  .invoice-row-label {
+    color: #444 !important;
+  }
+
+  .invoice-row-value {
+    color: #111 !important;
+    text-align: end !important;
+  }
+
+  .invoice-row.is-discount .invoice-row-value {
+    color: #0b6e3c !important;
+  }
+
+  .invoice-row.is-total {
+    background: #f3f7e8 !important;
+    border-top: 1.5px solid #658405 !important;
+  }
+
+  .invoice-row.is-total .invoice-row-label {
+    font-size: 12.5px !important;
+    color: #111 !important;
+  }
+
+  .invoice-row.is-total .invoice-row-value {
+    font-size: 14px !important;
+    color: #111 !important;
+  }
+
+  .invoice-note-box {
+    margin-top: 8px !important;
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+    background: #f0f9ff !important;
+    border: 1px solid #93c5fd !important;
+    color: #111 !important;
+  }
+
+  .invoice-note-box strong {
+    color: #1e40af !important;
+  }
 }
+
 
