@@ -630,11 +630,12 @@ button {
 /* Showcase */
 .showcase-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 1.25rem;
 }
 
 .art-card {
+  grid-column: span 2;
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
@@ -644,13 +645,17 @@ button {
   transition: transform 0.25s ease, border-color 0.25s ease;
 }
 
+.art-card.span-3 {
+  grid-column: span 3;
+}
+
 .art-card:hover {
   transform: translateY(-4px);
   border-color: var(--border-strong);
 }
 
 .art-media {
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: var(--bg-obsidian);
 }
@@ -1017,8 +1022,8 @@ button {
 /* Community Grid */
 .community-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
 }
 
 .community-card {
@@ -1144,6 +1149,15 @@ button {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .art-card,
+  .art-card.span-3 {
+    grid-column: span 1;
+  }
+
+  .art-card:last-child {
+    grid-column: span 2;
+  }
+
   .download-stats,
   .community-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1191,6 +1205,12 @@ button {
   .download-stats,
   .community-grid {
     grid-template-columns: 1fr;
+  }
+
+  .art-card,
+  .art-card.span-3,
+  .art-card:last-child {
+    grid-column: span 1;
   }
 
   .footer-inner {
