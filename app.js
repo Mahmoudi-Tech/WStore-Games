@@ -282,6 +282,7 @@
   let currentLang = safeStorageGet("witcher_site_lang") === "en" ? "en" : "ar";
   let loadedReleases = [];
   let lastFetchFailed = false;
+  let isLoadingReleases = true;
 
   const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
 
@@ -531,6 +532,26 @@
     const dlLabel = document.getElementById("directApkDownloadLabel");
     const changelogContainer = document.getElementById("changelogContainer");
 
+    if (isLoadingReleases && loadedReleases.length === 0) {
+      statusBadge.textContent = t("download.loadingStatus");
+      statusBadge.className = "status-pill";
+      summaryBox.textContent = "";
+      const loadingP = document.createElement("p");
+      loadingP.className = "muted-note";
+      loadingP.textContent = t("download.loadingSummary");
+      summaryBox.appendChild(loadingP);
+      alertBox.classList.add("hidden");
+      dlBtn.classList.add("disabled");
+      dlBtn.setAttribute("aria-disabled", "true");
+      dlLabel.textContent = t("download.checkingBtn");
+      changelogContainer.textContent = "";
+      const skel = document.createElement("div");
+      skel.className = "skeleton-card";
+      skel.setAttribute("aria-hidden", "true");
+      changelogContainer.appendChild(skel);
+      return;
+    }
+
     if (lastFetchFailed || loadedReleases.length === 0) {
       heroVer.textContent = t("dynamic.notSpecified");
       latestVer.textContent = t("dynamic.notSpecified");
@@ -725,6 +746,8 @@
     const refreshBtn = document.getElementById("refreshReleasesBtn");
     if (refreshIcon) refreshIcon.classList.add("spin");
     if (refreshBtn) refreshBtn.disabled = true;
+    isLoadingReleases = loadedReleases.length === 0;
+    if (isLoadingReleases) renderReleases();
 
     try {
       loadedReleases = await fetchReleases(forceRefresh);
@@ -733,6 +756,7 @@
       loadedReleases = [];
       lastFetchFailed = true;
     } finally {
+      isLoadingReleases = false;
       if (refreshIcon) refreshIcon.classList.remove("spin");
       if (refreshBtn) refreshBtn.disabled = false;
       renderReleases();
