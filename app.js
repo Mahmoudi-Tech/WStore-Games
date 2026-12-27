@@ -1769,6 +1769,30 @@
     printBtn.className = "btn btn-primary btn-sm";
     printBtn.textContent = t("invoice.printBtn");
     printBtn.addEventListener("click", () => {
+      document.querySelectorAll(".invoice-card.print-target").forEach((el) => {
+        el.classList.remove("print-target");
+      });
+      card.classList.add("print-target");
+      document.body.classList.add("printing-single-invoice");
+      let cleaned = false;
+      const mql = typeof window.matchMedia === "function" ? window.matchMedia("print") : null;
+      const onMediaChange = (e) => {
+        if (!e.matches) cleanup();
+      };
+      const cleanup = () => {
+        if (cleaned) return;
+        cleaned = true;
+        card.classList.remove("print-target");
+        document.body.classList.remove("printing-single-invoice");
+        window.removeEventListener("afterprint", cleanup);
+        if (mql && typeof mql.removeEventListener === "function") {
+          mql.removeEventListener("change", onMediaChange);
+        }
+      };
+      window.addEventListener("afterprint", cleanup);
+      if (mql && typeof mql.addEventListener === "function") {
+        mql.addEventListener("change", onMediaChange);
+      }
       window.print();
     });
 
