@@ -14,6 +14,8 @@
   const REPO_NAME = "WStore-Games";
   const LATEST_RELEASE_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
   const RELEASES_LIST_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases?per_page=5`;
+  const APP_CONFIG_BLOB_ID = "f6913522f36f73aae684";
+  const NPOINT_BASE_URL = "https://api.npoint.io/";
   const CACHE_KEY = "witcher_store_latest_release_v4";
   const CACHE_TTL_MS = 5 * 60 * 1000;
   const FETCH_TIMEOUT_MS = 10000;
@@ -38,6 +40,8 @@
     ar: {
       "brand.tagline": "المتجر الرسمي لشحن الألعاب",
       "nav.showcase": "الألعاب والبطاقات",
+      "nav.discounts": "أكواد الخصم",
+      "nav.track": "تتبع الطلب",
       "nav.features": "المميزات",
       "nav.download": "مركز التحميل",
       "nav.updates": "آخر تحديث",
@@ -166,11 +170,88 @@
       "dynamic.emptyReleases": "لا توجد إصدارات منشورة حالياً.",
       "toast.startingDownload": "جاري بدء تحميل التطبيق الرسمي الآن...",
       "toast.preparing": "جاري تجهيز أحدث نسخة للتحميل...",
-      "toast.unavailable": "تعذر بدء التحميل حالياً — اضغط تحديث وحاول مجدداً."
+      "toast.unavailable": "تعذر بدء التحميل حالياً — اضغط تحديث وحاول مجدداً.",
+      "toast.codeCopied": "تم نسخ كود الخصم بنجاح!",
+      "toast.orderIdCopied": "تم نسخ رقم الطلب بنجاح!",
+      "discounts.tag": "أكواد الخصم المباشرة",
+      "discounts.title": "كوبونات وخصومات حصرية محدّثة تلقائياً",
+      "discounts.subtitle": "أي كود خصم فعّال يُضاف من داخل تطبيق Witcher Store Games يظهر هنا تلقائياً — اضغط على نسخ الكود واستخدمه أثناء الشراء.",
+      "discounts.refresh": "تحديث الأكواد",
+      "discounts.emptyTitle": "لا توجد أكواد خصم نشطة حالياً",
+      "discounts.emptyDesc": "تابع هذه الصفحة أو قناة الإعلانات — أي كود خصم جديد يُضاف داخل التطبيق يظهر هنا تلقائياً.",
+      "discounts.errorTitle": "تعذر تحميل أكواد الخصم حالياً",
+      "discounts.errorDesc": "يرجى المحاولة مرة أخرى بعد قليل أو الضغط على زر تحديث الأكواد.",
+      "discounts.copyBtn": "نسخ الكود",
+      "discounts.copiedBtn": "تم النسخ ✓",
+      "discounts.offPercent": "خصم",
+      "discounts.currency": "ج.م",
+      "discounts.noExpiry": "بدون انتهاء",
+      "discounts.expiresPrefix": "ينتهي:",
+      "discounts.minOrderPrefix": "الحد الأدنى:",
+      "discounts.maxCapPrefix": "الحد الأقصى للخصم:",
+      "discounts.remainingPrefix": "المتبقي:",
+      "discounts.usesWord": "استخدام",
+      "discounts.allGames": "متاح لجميع الألعاب والباقات",
+      "track.tag": "تتبع الطلب والفاتورة الرسمية",
+      "track.title": "اعرف حالة طلبك وخطوات التنفيذ كفاتورة كاملة",
+      "track.subtitle": "أدخل البريد الإلكتروني المستخدم في الطلب أو رقم الطلب لعرض مراحل التنفيذ لحظة بلحظة وتفاصيل الفاتورة الرسمية بشكل آمن.",
+      "track.placeholder": "مثال: example@gmail.com أو #ORD_9876",
+      "track.submit": "تتبع الطلب الآن",
+      "track.searching": "جاري البحث...",
+      "track.privacy": "حماية خصوصيتك أولاً: يتم البحث بتشفير آمن ولا تُعرض أي كلمات مرور أو أرقام هواتف أو صور إيصالات — يظهر ملخص الفاتورة ومراحل التنفيذ فقط.",
+      "track.invalidTitle": "يرجى إدخال بريد إلكتروني صحيح أو رقم طلب واضح",
+      "track.invalidDesc": "اكتب البريد الإلكتروني كاملًا أو رقم الطلب المكون من 6 أحرف على الأقل.",
+      "track.notReadyTitle": "خدمة تتبع الطلبات قيد المزامنة الأولى",
+      "track.notReadyDesc": "افتح أحدث نسخة من التطبيق لتفعيل مزامنة فهرس التتبع الآمن تلقائياً، ثم أعد المحاولة هنا.",
+      "track.notFoundTitle": "لم يتم العثور على طلب مطابق",
+      "track.notFoundDesc": "تأكد من كتابة البريد الإلكتروني أو رقم الطلب بدقة (مثال: #ORD_9876 أو البريد المستخدم عند الشراء).",
+      "track.errorTitle": "تعذر الاتصال بخدمة التتبع حالياً",
+      "track.errorDesc": "تحقق من اتصال الإنترنت وحاول مرة أخرى بعد لحظات.",
+      "track.foundOne": "تم العثور على فاتورة طلب واحدة",
+      "track.foundManyPrefix": "تم العثور على",
+      "track.foundManySuffix": "طلب/طلبات مطابقة",
+      "invoice.subtitle": "فاتورة طلب رسمية",
+      "invoice.game": "اللعبة / الخدمة",
+      "invoice.package": "الباقة",
+      "invoice.targetAccount": "الحساب المستهدف",
+      "invoice.targetPlayer": "معرّف اللاعب",
+      "invoice.email": "البريد الإلكتروني",
+      "invoice.customer": "العميل",
+      "invoice.payment": "طريقة الدفع",
+      "invoice.original": "السعر الأصلي",
+      "invoice.discount": "قيمة الخصم",
+      "invoice.total": "الإجمالي المدفوع",
+      "invoice.adminNote": "ملاحظة الإدارة:",
+      "invoice.printBtn": "طباعة / حفظ الفاتورة",
+      "invoice.copyIdBtn": "نسخ رقم الطلب",
+      "invoice.phaseReceived": "تم استلام الطلب",
+      "invoice.phaseReviewing": "قيد المراجعة",
+      "invoice.phaseExecuting": "جاري التنفيذ والشحن",
+      "invoice.phaseCompleted": "مكتمل بنجاح",
+      "invoice.phaseRejected": "مرفوض / ملغي",
+      "invoice.estReceived": "الوقت المتوقع: 2 - 10 دقائق",
+      "invoice.estReviewing": "الوقت المتوقع: 1 - 5 دقائق",
+      "invoice.estExecuting": "الوقت المتوقع: لحظات قليلة",
+      "invoice.estCompleted": "تم التسليم بنجاح 🎉",
+      "invoice.estRejected": "تواصل مع الدعم للمساعدة",
+      "invoice.step1Title": "استلام الطلب وتأكيد الدفع",
+      "invoice.step2Title": "مراجعة الإيصال وبيانات الحساب",
+      "invoice.step3TitleGame": "جاري شحن اللعبة وتنفيذ الطلب",
+      "invoice.step3TitleService": "تنفيذ الخدمة وتجهيز الحساب",
+      "invoice.step4Title": "اكتمال الشحن والتسليم بنجاح",
+      "invoice.badgeDone": "مكتمل ✓",
+      "invoice.badgeActive": "جاري الآن ⚡",
+      "invoice.badgeReview": "قيد التدقيق 🔍",
+      "invoice.badgeReceived": "تم الاستلام",
+      "invoice.badgeDelivered": "تم التسليم 🎉",
+      "invoice.badgeFailed": "متوقف ✕",
+      "invoice.badgeUpcoming": "قريباً ⏳"
     },
     en: {
       "brand.tagline": "Official Game Top-Up Store",
       "nav.showcase": "Games & Cards",
+      "nav.discounts": "Promo Codes",
+      "nav.track": "Track Order",
       "nav.features": "Features",
       "nav.download": "Download Center",
       "nav.updates": "Latest Update",
@@ -299,7 +380,82 @@
       "dynamic.emptyReleases": "No published releases were found yet.",
       "toast.startingDownload": "Starting official APK download...",
       "toast.preparing": "Preparing the latest release for download...",
-      "toast.unavailable": "Download is temporarily unavailable — tap refresh and retry."
+      "toast.unavailable": "Download is temporarily unavailable — tap refresh and retry.",
+      "toast.codeCopied": "Discount code copied!",
+      "toast.orderIdCopied": "Order ID copied!",
+      "discounts.tag": "Live Promo Codes",
+      "discounts.title": "Exclusive coupons synced automatically",
+      "discounts.subtitle": "Every active discount code added inside Witcher Store Games appears here automatically — tap Copy and apply it at checkout.",
+      "discounts.refresh": "Refresh Codes",
+      "discounts.emptyTitle": "No active discount codes right now",
+      "discounts.emptyDesc": "Check back soon or follow the official channel — new codes added in the app appear here automatically.",
+      "discounts.errorTitle": "Unable to load discount codes",
+      "discounts.errorDesc": "Please try refreshing in a moment.",
+      "discounts.copyBtn": "Copy Code",
+      "discounts.copiedBtn": "Copied ✓",
+      "discounts.offPercent": "OFF",
+      "discounts.currency": "EGP",
+      "discounts.noExpiry": "No expiry",
+      "discounts.expiresPrefix": "Expires:",
+      "discounts.minOrderPrefix": "Min order:",
+      "discounts.maxCapPrefix": "Max discount:",
+      "discounts.remainingPrefix": "Left:",
+      "discounts.usesWord": "uses",
+      "discounts.allGames": "All games & packages",
+      "track.tag": "Order Tracking & Official Invoice",
+      "track.title": "Track your order steps & view your invoice",
+      "track.subtitle": "Enter the email used on your order or your order ID to inspect real-time fulfillment stages and your sanitized invoice.",
+      "track.placeholder": "e.g. example@gmail.com or #ORD_9876",
+      "track.submit": "Track Order",
+      "track.searching": "Searching...",
+      "track.privacy": "Privacy first: lookups use secure hashing and never expose passwords, phone numbers, or receipt images — only your invoice summary and stages.",
+      "track.invalidTitle": "Please enter a valid email or order ID",
+      "track.invalidDesc": "Enter a full email address or an order ID of at least 6 characters.",
+      "track.notReadyTitle": "Order tracking index is syncing",
+      "track.notReadyDesc": "Open the latest version of the app to enable automatic tracking sync, then check back here.",
+      "track.notFoundTitle": "No matching order found",
+      "track.notFoundDesc": "Please double-check your email or order ID and try again.",
+      "track.errorTitle": "Unable to reach tracking service",
+      "track.errorDesc": "Check your internet connection and retry shortly.",
+      "track.foundOne": "Found 1 matching order invoice",
+      "track.foundManyPrefix": "Found",
+      "track.foundManySuffix": "matching orders",
+      "invoice.subtitle": "Official Order Invoice",
+      "invoice.game": "Game / Service",
+      "invoice.package": "Package",
+      "invoice.targetAccount": "Target Account",
+      "invoice.targetPlayer": "Player ID",
+      "invoice.email": "Email",
+      "invoice.customer": "Customer",
+      "invoice.payment": "Payment Method",
+      "invoice.original": "Original Price",
+      "invoice.discount": "Discount",
+      "invoice.total": "Total Paid",
+      "invoice.adminNote": "Admin Note:",
+      "invoice.printBtn": "Print / Save Invoice",
+      "invoice.copyIdBtn": "Copy Order ID",
+      "invoice.phaseReceived": "Order Received",
+      "invoice.phaseReviewing": "Under Review",
+      "invoice.phaseExecuting": "In Progress",
+      "invoice.phaseCompleted": "Completed",
+      "invoice.phaseRejected": "Rejected / Cancelled",
+      "invoice.estReceived": "ETA: 2 - 10 mins",
+      "invoice.estReviewing": "ETA: 1 - 5 mins",
+      "invoice.estExecuting": "ETA: Just moments",
+      "invoice.estCompleted": "Delivered successfully 🎉",
+      "invoice.estRejected": "Contact support for help",
+      "invoice.step1Title": "Order Received & Payment Logged",
+      "invoice.step2Title": "Receipt & Account Verification",
+      "invoice.step3TitleGame": "Top-Up & Fulfillment In Progress",
+      "invoice.step3TitleService": "Service Fulfillment In Progress",
+      "invoice.step4Title": "Completed & Delivered",
+      "invoice.badgeDone": "Done ✓",
+      "invoice.badgeActive": "Active ⚡",
+      "invoice.badgeReview": "Reviewing 🔍",
+      "invoice.badgeReceived": "Received",
+      "invoice.badgeDelivered": "Delivered 🎉",
+      "invoice.badgeFailed": "Stopped ✕",
+      "invoice.badgeUpcoming": "Pending ⏳"
     }
   };
 
@@ -307,6 +463,13 @@
   let loadedReleases = [];
   let lastFetchFailed = false;
   let isLoadingReleases = true;
+
+  let cachedAppConfig = null;
+  let cachedAppConfigTs = 0;
+  let loadedDiscountCodes = [];
+  let discountFetchFailed = false;
+  let isLoadingDiscounts = true;
+  let lastTrackState = null;
 
   // Kept strictly in private closure memory — NEVER rendered into href or DOM text
   let latestApkUrl = null;
@@ -788,7 +951,16 @@
       }
     });
 
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      if (key && I18N[currentLang][key]) {
+        el.setAttribute("placeholder", I18N[currentLang][key]);
+      }
+    });
+
     renderReleases();
+    renderDiscountCodes();
+    if (lastTrackState) renderTrackState(lastTrackState);
   }
 
   async function loadAndRenderReleases(forceRefresh) {
@@ -938,6 +1110,818 @@
     update();
   }
 
+  // --- Live Public Store Helpers (App Config, Discount Codes & SHA-256 Order Tracking) ---
+
+  function sha256Fallback(ascii) {
+    function rightRotate(value, amount) {
+      return (value >>> amount) | (value << (32 - amount));
+    }
+    const maxWord = Math.pow(2, 32);
+    const words = [];
+    const utf8 = unescape(encodeURIComponent(ascii));
+    const bitLen = utf8.length * 8;
+    const hash = [];
+    const k = [];
+    let primeCounter = 0;
+    const isComposite = {};
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    const padded = utf8 + "\x80";
+    let str = padded;
+    while ((str.length % 64) - 56) str += "\x00";
+    for (let i = 0; i < str.length; i++) {
+      const j = str.charCodeAt(i);
+      words[i >> 2] |= j << (((3 - i) % 4) * 8);
+    }
+    words[words.length] = (bitLen / maxWord) | 0;
+    words[words.length] = bitLen | 0;
+    const h = hash.slice(0, 8);
+    for (let j = 0; j < words.length; ) {
+      const w = words.slice(j, (j += 16));
+      const oldHash = h.slice(0);
+      for (let i = 0; i < 64; i++) {
+        const w15 = w[i - 15];
+        const w2 = w[i - 2];
+        const a = h[0];
+        const e = h[4];
+        const temp1 =
+          h[7] +
+          (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+          ((e & h[5]) ^ (~e & h[6])) +
+          k[i] +
+          (w[i] =
+            i < 16
+              ? w[i]
+              : (w[i - 16] +
+                  (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                  w[i - 7] +
+                  (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                0);
+        const temp2 =
+          (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+          ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+        h.unshift((temp1 + temp2) | 0);
+        h[4] = (h[4] + temp1) | 0;
+        h.pop();
+      }
+      for (let i = 0; i < 8; i++) h[i] = (h[i] + oldHash[i]) | 0;
+    }
+    let result = "";
+    for (let i = 0; i < 8; i++) {
+      for (let j = 3; j + 1; j--) {
+        const b = (h[i] >> (j * 8)) & 255;
+        result += (b < 16 ? "0" : "") + b.toString(16);
+      }
+    }
+    return result;
+  }
+
+  async function sha256Hex(raw) {
+    const str = String(raw || "");
+    if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+      try {
+        const bytes = new TextEncoder().encode(str);
+        const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+        return Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      } catch {
+        // Fallback below
+      }
+    }
+    return sha256Fallback(str);
+  }
+
+  function copyTextToClipboard(text, successMsg) {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(clean).then(
+        () => showToast(successMsg),
+        () => fallbackCopyText(clean, successMsg)
+      );
+      return;
+    }
+    fallbackCopyText(clean, successMsg);
+  }
+
+  function fallbackCopyText(text, successMsg) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast(successMsg);
+    } catch {
+      // Ignore copy failure
+    }
+    document.body.removeChild(ta);
+  }
+
+  function formatMoneyEgp(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return "0";
+    const rounded = Math.round(num * 100) / 100;
+    return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+  }
+
+  function normalizeDiscountList(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    const now = Date.now();
+    return rawList
+      .filter((item) => {
+        if (!item || typeof item !== "object") return false;
+        const code = String(item.code || "").trim();
+        if (!code) return false;
+        if (item.isActive === false) return false;
+        const exp = Number(item.expiresAtMillis);
+        if (Number.isFinite(exp) && exp > 0 && now >= exp) return false;
+        if (item.maxUses != null) {
+          const maxUses = Number(item.maxUses);
+          const usedCount = Number(item.usedCount || 0);
+          if (Number.isFinite(maxUses) && maxUses > 0 && usedCount >= maxUses) return false;
+        }
+        if (item.remainingUses != null) {
+          const rem = Number(item.remainingUses);
+          if (Number.isFinite(rem) && rem <= 0) return false;
+        }
+        return true;
+      })
+      .map((item) => {
+        const remaining =
+          item.remainingUses != null
+            ? Number(item.remainingUses)
+            : item.maxUses != null && Number(item.maxUses) > 0
+              ? Math.max(0, Number(item.maxUses) - Number(item.usedCount || 0))
+              : null;
+        return {
+          code: String(item.code).trim().toUpperCase(),
+          discountType: String(item.discountType || "PERCENT").toUpperCase(),
+          discountValue: Number(item.discountValue || 0),
+          minOrderAmount: Number(item.minOrderAmount || 0),
+          maxDiscountAmount: item.maxDiscountAmount != null ? Number(item.maxDiscountAmount) : null,
+          remainingUses: Number.isFinite(remaining) ? remaining : null,
+          note: String(item.note || "").trim(),
+          applicableGameNames: Array.isArray(item.applicableGameNames) ? item.applicableGameNames.filter(Boolean) : [],
+          applicablePackageNames: Array.isArray(item.applicablePackageNames) ? item.applicablePackageNames.filter(Boolean) : [],
+          expiresAtMillis: item.expiresAtMillis != null && Number(item.expiresAtMillis) > 0 ? Number(item.expiresAtMillis) : null
+        };
+      });
+  }
+
+  async function fetchCloudAppConfig(forceFresh) {
+    if (!forceFresh && cachedAppConfig && Date.now() - cachedAppConfigTs < 60 * 1000) {
+      return cachedAppConfig;
+    }
+    const url = `${NPOINT_BASE_URL}${APP_CONFIG_BLOB_ID}?t=${Date.now()}`;
+    const data = await fetchJsonWithTimeout(url);
+    if (data && typeof data === "object") {
+      cachedAppConfig = data;
+      cachedAppConfigTs = Date.now();
+      return data;
+    }
+    return {};
+  }
+
+  function renderDiscountCodes() {
+    const container = document.getElementById("discountCodesContainer");
+    if (!container) return;
+    container.textContent = "";
+
+    if (isLoadingDiscounts && loadedDiscountCodes.length === 0) {
+      const skel = document.createElement("div");
+      skel.className = "skeleton-card";
+      skel.setAttribute("aria-hidden", "true");
+      container.appendChild(skel);
+      return;
+    }
+
+    if (discountFetchFailed) {
+      const card = document.createElement("div");
+      card.className = "empty-state-card";
+      const title = document.createElement("strong");
+      title.textContent = t("discounts.errorTitle");
+      const desc = document.createElement("p");
+      desc.className = "muted-note";
+      desc.textContent = t("discounts.errorDesc");
+      card.appendChild(title);
+      card.appendChild(desc);
+      container.appendChild(card);
+      return;
+    }
+
+    if (loadedDiscountCodes.length === 0) {
+      const card = document.createElement("div");
+      card.className = "empty-state-card";
+      const title = document.createElement("strong");
+      title.textContent = t("discounts.emptyTitle");
+      const desc = document.createElement("p");
+      desc.className = "muted-note";
+      desc.textContent = t("discounts.emptyDesc");
+      card.appendChild(title);
+      card.appendChild(desc);
+      container.appendChild(card);
+      return;
+    }
+
+    for (const dc of loadedDiscountCodes) {
+      const card = document.createElement("article");
+      card.className = "coupon-card spotlight-card";
+
+      const top = document.createElement("div");
+      top.className = "coupon-top";
+
+      const badge = document.createElement("span");
+      badge.className = "coupon-value-badge";
+      const valueText =
+        dc.discountType === "FIXED"
+          ? `${formatMoneyEgp(dc.discountValue)} ${t("discounts.currency")} ${t("discounts.offPercent")}`
+          : `${formatMoneyEgp(dc.discountValue)}% ${t("discounts.offPercent")}`;
+      badge.textContent = valueText;
+      top.appendChild(badge);
+
+      const expiry = document.createElement("span");
+      expiry.className = "coupon-expiry";
+      expiry.textContent = dc.expiresAtMillis
+        ? `${t("discounts.expiresPrefix")} ${formatDate(new Date(dc.expiresAtMillis).toISOString())}`
+        : t("discounts.noExpiry");
+      top.appendChild(expiry);
+      card.appendChild(top);
+
+      if (dc.note) {
+        const noteP = document.createElement("p");
+        noteP.className = "coupon-note";
+        noteP.textContent = dc.note;
+        card.appendChild(noteP);
+      }
+
+      const tags = document.createElement("div");
+      tags.className = "coupon-meta-tags";
+
+      if (dc.minOrderAmount > 0) {
+        const minTag = document.createElement("span");
+        minTag.className = "coupon-tag";
+        minTag.textContent = `${t("discounts.minOrderPrefix")} ${formatMoneyEgp(dc.minOrderAmount)} ${t("discounts.currency")}`;
+        tags.appendChild(minTag);
+      }
+      if (dc.maxDiscountAmount != null && dc.maxDiscountAmount > 0) {
+        const maxTag = document.createElement("span");
+        maxTag.className = "coupon-tag";
+        maxTag.textContent = `${t("discounts.maxCapPrefix")} ${formatMoneyEgp(dc.maxDiscountAmount)} ${t("discounts.currency")}`;
+        tags.appendChild(maxTag);
+      }
+      if (dc.remainingUses != null) {
+        const remTag = document.createElement("span");
+        remTag.className = "coupon-tag";
+        remTag.textContent = `${t("discounts.remainingPrefix")} ${dc.remainingUses} ${t("discounts.usesWord")}`;
+        tags.appendChild(remTag);
+      }
+
+      const scopeNames = [...dc.applicableGameNames, ...dc.applicablePackageNames];
+      if (scopeNames.length > 0) {
+        const scopeTag = document.createElement("span");
+        scopeTag.className = "coupon-tag";
+        scopeTag.textContent = scopeNames.slice(0, 3).join(" • ");
+        tags.appendChild(scopeTag);
+      } else {
+        const allTag = document.createElement("span");
+        allTag.className = "coupon-tag";
+        allTag.textContent = t("discounts.allGames");
+        tags.appendChild(allTag);
+      }
+      card.appendChild(tags);
+
+      const divider = document.createElement("hr");
+      divider.className = "coupon-divider";
+      card.appendChild(divider);
+
+      const codeRow = document.createElement("div");
+      codeRow.className = "coupon-code-row";
+
+      const codeEl = document.createElement("span");
+      codeEl.className = "coupon-code-text";
+      codeEl.textContent = dc.code;
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn-copy-code";
+      copyBtn.textContent = t("discounts.copyBtn");
+      copyBtn.addEventListener("click", () => {
+        copyTextToClipboard(dc.code, t("toast.codeCopied"));
+        copyBtn.textContent = t("discounts.copiedBtn");
+        copyBtn.classList.add("copied");
+        setTimeout(() => {
+          copyBtn.textContent = t("discounts.copyBtn");
+          copyBtn.classList.remove("copied");
+        }, 1800);
+      });
+
+      codeRow.appendChild(codeEl);
+      codeRow.appendChild(copyBtn);
+      card.appendChild(codeRow);
+      container.appendChild(card);
+    }
+  }
+
+  async function loadAndRenderDiscountCodes(forceFresh) {
+    const icon = document.getElementById("refreshDiscountsIcon");
+    const btn = document.getElementById("refreshDiscountsBtn");
+    if (icon) icon.classList.add("spin");
+    if (btn) btn.disabled = true;
+    isLoadingDiscounts = loadedDiscountCodes.length === 0;
+    if (isLoadingDiscounts) renderDiscountCodes();
+
+    try {
+      const cfg = await fetchCloudAppConfig(forceFresh);
+      const blobId = String(cfg.publicDiscountCodesBlobId || cfg.discountCodesBlobId || "").trim();
+      if (!blobId) {
+        loadedDiscountCodes = [];
+        discountFetchFailed = false;
+      } else {
+        const raw = await fetchJsonWithTimeout(`${NPOINT_BASE_URL}${encodeURIComponent(blobId)}?t=${Date.now()}`);
+        loadedDiscountCodes = normalizeDiscountList(raw);
+        discountFetchFailed = false;
+      }
+    } catch {
+      discountFetchFailed = true;
+    } finally {
+      isLoadingDiscounts = false;
+      if (icon) icon.classList.remove("spin");
+      if (btn) btn.disabled = false;
+      renderDiscountCodes();
+    }
+  }
+
+  function classifyPhaseFromOrder(order) {
+    const rawPhase = String(order?.phase || "").trim().toUpperCase();
+    if (["RECEIVED", "REVIEWING", "EXECUTING", "COMPLETED", "REJECTED"].includes(rawPhase)) {
+      return rawPhase;
+    }
+    const clean = String(order?.status || "").trim();
+    const upper = clean.toUpperCase();
+    if (["REJECTED", "CANCELLED"].includes(upper) || /مرفوض|ملغي|إلغاء/.test(clean)) return "REJECTED";
+    if (["SHIPPING", "IN_PROGRESS", "PROCESSING"].includes(upper) || /جاري شحن|جاري الشحن|جاري التنفيذ/.test(clean)) return "EXECUTING";
+    if (["COMPLETED", "SHIPPED", "DONE"].includes(upper) || /تم الشحن|تم اكتمال|مكتمل|تم التسليم/.test(clean)) return "COMPLETED";
+    if (["REVIEWING", "UNDER_REVIEW"].includes(upper) || /مراجعة/.test(clean)) return "REVIEWING";
+    return "RECEIVED";
+  }
+
+  function buildTimelineStages(order, phase) {
+    const isAr = currentLang === "ar";
+    const shortId = String(order.shortId || String(order.id || "").slice(0, 8)).toUpperCase();
+    const isOnlineService = Boolean(order.isOnlineService);
+    const paidLabel = `${formatMoneyEgp(order.amountPaid)} ${t("discounts.currency")}`;
+    const targetDisplay = order.maskedTarget
+      ? `${isOnlineService ? t("invoice.targetAccount") : t("invoice.targetPlayer")}: ${order.maskedTarget}`
+      : "";
+    const note = String(order.adminNote || "").trim();
+
+    const s1 = phase === "RECEIVED" ? "active" : "completed";
+    const s2 =
+      phase === "RECEIVED" ? "upcoming" : phase === "REVIEWING" ? "active" : phase === "REJECTED" ? "failed" : "completed";
+    const s3 = phase === "EXECUTING" ? "active" : phase === "COMPLETED" ? "completed" : "upcoming";
+    const s4 = phase === "COMPLETED" ? "completed" : "upcoming";
+
+    const badgeFor = (state, activeLabel) => {
+      if (state === "completed") return t("invoice.badgeDone");
+      if (state === "active") return activeLabel;
+      if (state === "failed") return t("invoice.badgeFailed");
+      return t("invoice.badgeUpcoming");
+    };
+
+    return [
+      {
+        num: 1,
+        state: s1,
+        title: t("invoice.step1Title"),
+        sub: `${order.paymentMethod || "—"} • ${paidLabel}`,
+        detail: isAr
+          ? `تم استلام طلب #${shortId} لباقة ${order.packageName} في ${order.gameName} بنجاح وإدراجه في طابور التنفيذ.`
+          : `Order #${shortId} for ${order.packageName} (${order.gameName}) was received and queued.`,
+        badge: badgeFor(s1, t("invoice.badgeReceived"))
+      },
+      {
+        num: 2,
+        state: s2,
+        title: t("invoice.step2Title"),
+        sub:
+          phase === "REJECTED"
+            ? isAr
+              ? "تعذر الاعتماد / تم الإلغاء"
+              : "Could not be approved / Cancelled"
+            : targetDisplay,
+        detail:
+          phase === "REJECTED"
+            ? note ||
+              (isAr
+                ? "تم إلغاء الطلب لعدم تأكيد التحويل أو لعدم تطابق البيانات."
+                : "Order was cancelled because payment or account info could not be verified.")
+            : phase === "REVIEWING"
+              ? isAr
+                ? "يقوم فريق المراجعة حالياً بالتدقيق من إيصال السداد وصحة البيانات قبل الشحن."
+                : "Our team is verifying payment and target details before fulfillment."
+              : phase === "EXECUTING" || phase === "COMPLETED"
+                ? isAr
+                  ? "تم التحقق من بيانات الدفع والحساب واعتماد التنفيذ بنجاح."
+                  : "Payment and details were verified and approved for fulfillment."
+                : isAr
+                  ? "سيتم فحص إيصال الدفع ومطابقة البيانات خلال لحظات."
+                  : "Payment receipt and target details will be checked shortly.",
+        badge: badgeFor(s2, t("invoice.badgeReview"))
+      },
+      {
+        num: 3,
+        state: s3,
+        title: isOnlineService ? t("invoice.step3TitleService") : t("invoice.step3TitleGame"),
+        sub: `${order.gameName || ""} — ${order.packageName || ""}`,
+        detail:
+          phase === "EXECUTING"
+            ? isAr
+              ? "فريق التنفيذ يعمل على شحن الباقة لحسابك الآن؛ يرجى الانتظار لحين إشعار الاكتمال."
+              : "Our fulfillment team is delivering your package now. Please wait for completion."
+            : phase === "COMPLETED"
+              ? isAr
+                ? "تم تنفيذ الخدمة وإيداع الباقة في الحساب المستهدف بالكامل."
+                : "The package was fully delivered to the target account."
+              : isAr
+                ? "ستبدأ عملية التنفيذ تلقائياً فور انتهاء خطوة المراجعة."
+                : "Fulfillment begins automatically once review is complete.",
+        badge: badgeFor(s3, t("invoice.badgeActive"))
+      },
+      {
+        num: 4,
+        state: s4,
+        title: t("invoice.step4Title"),
+        sub:
+          phase === "COMPLETED"
+            ? isAr
+              ? "تم التسليم وإصدار الفاتورة الرسمية"
+              : "Delivered & official invoice issued"
+            : isAr
+              ? "جاهز للاستلام عند الاكتمال"
+              : "Ready upon completion",
+        detail:
+          phase === "COMPLETED"
+            ? isAr
+              ? `اكتمل شحن باقة ${order.packageName} بنجاح! يمكنك طباعة هذه الفاتورة أو حفظها كـ PDF.`
+              : `Your ${order.packageName} order is complete! You can print or save this invoice as PDF.`
+            : isAr
+              ? "فور اكتمال الشحن ستتحدث هذه الفاتورة تلقائياً."
+              : "This invoice updates automatically once delivery is complete.",
+        badge: phase === "COMPLETED" ? t("invoice.badgeDelivered") : t("invoice.badgeUpcoming")
+      }
+    ];
+  }
+
+  function createInvoiceRow(label, value, extraClass) {
+    const row = document.createElement("div");
+    row.className = `invoice-row${extraClass ? ` ${extraClass}` : ""}`;
+    const l = document.createElement("span");
+    l.className = "invoice-row-label";
+    l.textContent = label;
+    const v = document.createElement("span");
+    v.className = "invoice-row-value";
+    v.textContent = value;
+    row.appendChild(l);
+    row.appendChild(v);
+    return row;
+  }
+
+  function buildInvoiceElement(order) {
+    const phase = classifyPhaseFromOrder(order);
+    const shortId = String(order.shortId || String(order.id || "").slice(0, 8)).toUpperCase();
+    const progressPct =
+      phase === "COMPLETED" ? 100 : phase === "EXECUTING" ? 75 : phase === "REVIEWING" ? 50 : phase === "REJECTED" ? 100 : 25;
+    const phaseMeta = {
+      RECEIVED: { label: t("invoice.phaseReceived"), est: t("invoice.estReceived"), pill: "status-neutral" },
+      REVIEWING: { label: t("invoice.phaseReviewing"), est: t("invoice.estReviewing"), pill: "" },
+      EXECUTING: { label: t("invoice.phaseExecuting"), est: t("invoice.estExecuting"), pill: "" },
+      COMPLETED: { label: t("invoice.phaseCompleted"), est: t("invoice.estCompleted"), pill: "" },
+      REJECTED: { label: t("invoice.phaseRejected"), est: t("invoice.estRejected"), pill: "status-warn" }
+    }[phase];
+
+    const card = document.createElement("article");
+    card.className = "invoice-card";
+
+    const head = document.createElement("div");
+    head.className = "invoice-head";
+
+    const brand = document.createElement("div");
+    brand.className = "invoice-brand";
+    const logo = document.createElement("img");
+    logo.src = "assets/images/witcher-logo.png";
+    logo.alt = "Witcher Store Games";
+    logo.width = 48;
+    logo.height = 48;
+    const brandCopy = document.createElement("div");
+    const brandName = document.createElement("strong");
+    brandName.textContent = "Witcher Store Games";
+    const brandSub = document.createElement("small");
+    brandSub.textContent = t("invoice.subtitle");
+    brandCopy.appendChild(brandName);
+    brandCopy.appendChild(brandSub);
+    brand.appendChild(logo);
+    brand.appendChild(brandCopy);
+
+    const idBlock = document.createElement("div");
+    idBlock.className = "invoice-id-block";
+    const idNum = document.createElement("span");
+    idNum.className = "invoice-number";
+    idNum.textContent = `#${shortId}`;
+    const idDate = document.createElement("span");
+    idDate.className = "invoice-date";
+    idDate.textContent = String(order.createdAt || t("dynamic.notSpecified"));
+    idBlock.appendChild(idNum);
+    idBlock.appendChild(idDate);
+
+    head.appendChild(brand);
+    head.appendChild(idBlock);
+    card.appendChild(head);
+
+    const statusHero = document.createElement("div");
+    statusHero.className = "invoice-status-hero";
+    const statusCopy = document.createElement("div");
+    statusCopy.className = "invoice-status-copy";
+    const statusHeading = document.createElement("h4");
+    statusHeading.textContent = phaseMeta.label;
+    const statusSub = document.createElement("p");
+    statusSub.textContent = phaseMeta.est;
+    statusCopy.appendChild(statusHeading);
+    statusCopy.appendChild(statusSub);
+
+    const pill = document.createElement("span");
+    pill.className = `status-pill ${phaseMeta.pill}`.trim();
+    pill.textContent = `${phase === "REJECTED" ? "✕" : `${progressPct}%`} • ${phaseMeta.label}`;
+
+    statusHero.appendChild(statusCopy);
+    statusHero.appendChild(pill);
+
+    const trackBar = document.createElement("div");
+    trackBar.className = "progress-track";
+    const fill = document.createElement("div");
+    fill.className = `progress-fill${phase === "REJECTED" ? " is-rejected" : ""}`;
+    fill.style.width = `${progressPct}%`;
+    trackBar.appendChild(fill);
+    statusHero.appendChild(trackBar);
+    card.appendChild(statusHero);
+
+    const timeline = document.createElement("div");
+    timeline.className = "tracking-timeline";
+    for (const stage of buildTimelineStages(order, phase)) {
+      const stepEl = document.createElement("div");
+      stepEl.className = `timeline-step is-${stage.state}`;
+      const marker = document.createElement("div");
+      marker.className = "step-marker";
+      marker.textContent = stage.state === "completed" ? "✓" : stage.state === "failed" ? "✕" : String(stage.num);
+      const body = document.createElement("div");
+      const sh = document.createElement("div");
+      sh.className = "step-header";
+      const h5 = document.createElement("h5");
+      h5.textContent = stage.title;
+      const sb = document.createElement("span");
+      sb.className = "step-badge";
+      sb.textContent = stage.badge;
+      sh.appendChild(h5);
+      sh.appendChild(sb);
+      body.appendChild(sh);
+      if (stage.sub) {
+        const sub = document.createElement("p");
+        sub.className = "step-sub";
+        sub.textContent = stage.sub;
+        body.appendChild(sub);
+      }
+      const det = document.createElement("p");
+      det.className = "step-detail";
+      det.textContent = stage.detail;
+      body.appendChild(det);
+      stepEl.appendChild(marker);
+      stepEl.appendChild(body);
+      timeline.appendChild(stepEl);
+    }
+    card.appendChild(timeline);
+
+    const table = document.createElement("div");
+    table.className = "invoice-table";
+    table.appendChild(createInvoiceRow(t("invoice.game"), order.gameName || "—"));
+    table.appendChild(createInvoiceRow(t("invoice.package"), order.packageName || "—"));
+    if (order.maskedTarget) {
+      table.appendChild(
+        createInvoiceRow(order.isOnlineService ? t("invoice.targetAccount") : t("invoice.targetPlayer"), order.maskedTarget)
+      );
+    }
+    if (order.customerLabel) {
+      table.appendChild(createInvoiceRow(t("invoice.customer"), order.customerLabel));
+    }
+    if (order.maskedEmail) {
+      table.appendChild(createInvoiceRow(t("invoice.email"), order.maskedEmail));
+    }
+    table.appendChild(createInvoiceRow(t("invoice.payment"), order.paymentMethod || "—"));
+
+    const originalAmt = Number(order.originalAmount || order.amountPaid || 0);
+    const discountAmt = Number(order.discountAmount || 0);
+    const paidAmt = Number(order.amountPaid || 0);
+    const cur = t("discounts.currency");
+
+    table.appendChild(createInvoiceRow(t("invoice.original"), `${formatMoneyEgp(originalAmt)} ${cur}`));
+    if (discountAmt > 0 || order.discountCode) {
+      const discText = order.discountCode
+        ? `-${formatMoneyEgp(discountAmt)} ${cur} (${order.discountCode})`
+        : `-${formatMoneyEgp(discountAmt)} ${cur}`;
+      table.appendChild(createInvoiceRow(t("invoice.discount"), discText, "is-discount"));
+    }
+    table.appendChild(createInvoiceRow(t("invoice.total"), `${formatMoneyEgp(paidAmt)} ${cur}`, "is-total"));
+    card.appendChild(table);
+
+    if (order.adminNote) {
+      const noteBox = document.createElement("div");
+      noteBox.className = "invoice-note-box";
+      const strong = document.createElement("strong");
+      strong.textContent = t("invoice.adminNote");
+      const span = document.createElement("span");
+      span.textContent = String(order.adminNote);
+      noteBox.appendChild(strong);
+      noteBox.appendChild(span);
+      card.appendChild(noteBox);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "invoice-actions";
+
+    const copyIdBtn = document.createElement("button");
+    copyIdBtn.type = "button";
+    copyIdBtn.className = "btn btn-glass btn-sm";
+    copyIdBtn.textContent = t("invoice.copyIdBtn");
+    copyIdBtn.addEventListener("click", () => {
+      copyTextToClipboard(order.id || shortId, t("toast.orderIdCopied"));
+    });
+
+    const printBtn = document.createElement("button");
+    printBtn.type = "button";
+    printBtn.className = "btn btn-primary btn-sm";
+    printBtn.textContent = t("invoice.printBtn");
+    printBtn.addEventListener("click", () => {
+      window.print();
+    });
+
+    actions.appendChild(copyIdBtn);
+    actions.appendChild(printBtn);
+    card.appendChild(actions);
+
+    return card;
+  }
+
+  function renderTrackState(state) {
+    lastTrackState = state;
+    const container = document.getElementById("trackResultsContainer");
+    if (!container) return;
+    container.textContent = "";
+    if (!state || state.type === "idle") return;
+
+    if (state.type === "loading") {
+      const skel = document.createElement("div");
+      skel.className = "skeleton-card";
+      skel.setAttribute("aria-hidden", "true");
+      container.appendChild(skel);
+      return;
+    }
+
+    if (state.type === "message") {
+      const box = document.createElement("div");
+      box.className = "empty-state-card";
+      const title = document.createElement("strong");
+      title.textContent = t(state.titleKey);
+      const desc = document.createElement("p");
+      desc.className = "muted-note";
+      desc.textContent = t(state.descKey);
+      box.appendChild(title);
+      box.appendChild(desc);
+      container.appendChild(box);
+      return;
+    }
+
+    if (state.type === "results") {
+      const banner = document.createElement("div");
+      banner.className = "track-count-banner";
+      banner.textContent =
+        state.orders.length === 1
+          ? t("track.foundOne")
+          : `${t("track.foundManyPrefix")} ${state.orders.length} ${t("track.foundManySuffix")}`;
+      container.appendChild(banner);
+
+      for (const order of state.orders) {
+        container.appendChild(buildInvoiceElement(order));
+      }
+    }
+  }
+
+  async function handleOrderLookup(rawQuery) {
+    const query = String(rawQuery || "").trim();
+    const submitBtn = document.getElementById("orderTrackSubmitBtn");
+    const submitSpan = submitBtn ? submitBtn.querySelector("span") : null;
+
+    if (!query || query.length < 5) {
+      renderTrackState({ type: "message", titleKey: "track.invalidTitle", descKey: "track.invalidDesc" });
+      return;
+    }
+
+    const isEmail = query.includes("@");
+    if (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(query)) {
+      renderTrackState({ type: "message", titleKey: "track.invalidTitle", descKey: "track.invalidDesc" });
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    if (submitSpan) submitSpan.textContent = t("track.searching");
+    renderTrackState({ type: "loading" });
+
+    try {
+      const cfg = await fetchCloudAppConfig(true);
+      const lookupBlobId = String(cfg.publicOrderLookupBlobId || "").trim();
+      if (!lookupBlobId) {
+        renderTrackState({ type: "message", titleKey: "track.notReadyTitle", descKey: "track.notReadyDesc" });
+        return;
+      }
+
+      const index = await fetchJsonWithTimeout(`${NPOINT_BASE_URL}${encodeURIComponent(lookupBlobId)}?t=${Date.now()}`);
+      if (!index || typeof index !== "object") {
+        renderTrackState({ type: "message", titleKey: "track.notFoundTitle", descKey: "track.notFoundDesc" });
+        return;
+      }
+
+      let found = [];
+      if (isEmail) {
+        const emailHash = await sha256Hex(`email:${query.toLowerCase()}`);
+        const matches = index.byEmail && index.byEmail[emailHash];
+        if (Array.isArray(matches)) found = matches;
+      } else {
+        const norm = query.toLowerCase().replace(/^#/, "").trim();
+        const stripped = norm.replace(/^(inv-|order_|ord_)/, "");
+        const candidates = [
+          `id:${norm}`,
+          `id:${stripped}`,
+          `short:${norm.slice(0, 8)}`,
+          `short:${stripped.slice(0, 8)}`
+        ];
+        const byId = index.byId || {};
+        for (const key of candidates) {
+          const h = await sha256Hex(key);
+          if (byId[h]) {
+            found = [byId[h]];
+            break;
+          }
+        }
+      }
+
+      if (found.length === 0) {
+        renderTrackState({ type: "message", titleKey: "track.notFoundTitle", descKey: "track.notFoundDesc" });
+      } else {
+        renderTrackState({ type: "results", orders: found });
+      }
+    } catch {
+      renderTrackState({ type: "message", titleKey: "track.errorTitle", descKey: "track.errorDesc" });
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitSpan) submitSpan.textContent = t("track.submit");
+    }
+  }
+
+  function initOrderTracking() {
+    const form = document.getElementById("orderTrackForm");
+    const input = document.getElementById("orderTrackInput");
+    const clearBtn = document.getElementById("orderTrackClearBtn");
+    if (!form || !input) return;
+
+    const toggleClear = () => {
+      if (!clearBtn) return;
+      if (input.value.trim().length > 0) clearBtn.classList.remove("hidden");
+      else clearBtn.classList.add("hidden");
+    };
+
+    input.addEventListener("input", toggleClear);
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        input.value = "";
+        toggleClear();
+        renderTrackState({ type: "idle" });
+        input.focus();
+      });
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleOrderLookup(input.value);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initNavigation();
     initRevealObserver();
@@ -945,6 +1929,7 @@
     initSpotlightCards();
     initLightbox();
     initScrollEffects();
+    initOrderTracking();
 
     document.querySelectorAll(".js-download-trigger").forEach((btn) => {
       btn.addEventListener("click", triggerApkDownload);
@@ -969,7 +1954,15 @@
       });
     }
 
+    const refreshDiscountsBtn = document.getElementById("refreshDiscountsBtn");
+    if (refreshDiscountsBtn) {
+      refreshDiscountsBtn.addEventListener("click", () => {
+        loadAndRenderDiscountCodes(true);
+      });
+    }
+
     applyLanguage(currentLang);
     loadAndRenderReleases(false);
+    loadAndRenderDiscountCodes(false);
   });
 })();
