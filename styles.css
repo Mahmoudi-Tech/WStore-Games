@@ -1462,28 +1462,45 @@ html[dir="ltr"] .community-card:hover .community-arrow {
 /* Scroll To Top */
 .scroll-top-btn {
   position: fixed;
-  bottom: 24px;
-  inset-inline-end: 24px;
-  z-index: 150;
-  width: 46px;
-  height: 46px;
+  bottom: max(24px, env(safe-area-inset-bottom, 0px) + 16px);
+  inset-inline-end: 22px;
+  z-index: 250;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  background: rgba(19, 21, 31, 0.92);
+  border: 2px solid var(--brand-primary);
+  background: linear-gradient(145deg, rgba(24, 28, 42, 0.96), rgba(10, 12, 18, 0.98));
   color: var(--brand-primary);
   display: grid;
   place-items: center;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-  transition: transform 0.2s ease, background 0.2s ease;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 22px rgba(190, 238, 17, 0.28);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(16px) scale(0.92);
+  transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.scroll-top-btn:hover {
-  transform: translateY(-3px);
+.scroll-top-btn.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.scroll-top-btn:hover,
+.scroll-top-btn:focus-visible {
+  transform: translateY(-4px) scale(1.05);
   background: var(--brand-primary);
   color: #08090D;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72), 0 0 30px rgba(190, 238, 17, 0.55);
+  outline: none;
 }
 
-.scroll-top-btn svg { width: 20px; height: 20px; }
+.scroll-top-btn svg {
+  width: 24px;
+  height: 24px;
+}
 
 /* Reveal Animations */
 .reveal {
