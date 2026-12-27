@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://witcherstore.wasmer.app/sitemap.xml
