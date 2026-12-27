@@ -1,7 +1,7 @@
 /* =========================================================================
    Witcher Store Games — Official Website Logic
-   Live GitHub Releases sync (no fake data or mock versions), safe DOM
-   rendering (no raw HTML injection), AR/EN i18n, and smooth UX.
+   Automatic release sync (no fake data or mock versions), displays the
+   latest release only, safe DOM rendering, AR/EN i18n, and smooth UX.
    ========================================================================= */
 
 (function () {
@@ -9,32 +9,50 @@
 
   const REPO_OWNER = "Mahmoudi-Tech";
   const REPO_NAME = "WStore-Games";
-  const RELEASES_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases?per_page=20`;
-  const RELEASES_ATOM_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases.atom`;
+  const LATEST_RELEASE_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
+  const RELEASES_LIST_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases?per_page=5`;
   const RELEASES_PAGE_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`;
-  const CACHE_KEY = "witcher_store_releases_cache_v1";
+  const CACHE_KEY = "witcher_store_latest_release_v3";
   const CACHE_TTL_MS = 5 * 60 * 1000;
+  const FETCH_TIMEOUT_MS = 10000;
+
+  function safeStorageGet(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch {
+      // Ignore storage errors in sandboxed / file:// / private contexts
+    }
+  }
 
   const I18N = {
     ar: {
       "brand.tagline": "المتجر الرسمي لشحن الألعاب",
       "nav.features": "المميزات",
-      "nav.showcase": "الهوية",
+      "nav.showcase": "الألعاب والبطاقات",
       "nav.download": "مركز التحميل",
-      "nav.updates": "التحديثات",
+      "nav.updates": "آخر تحديث",
       "nav.community": "الدعم والمجتمع",
       "nav.getApp": "تحميل APK",
       "hero.badge": "الموقع الرسمي لتطبيق Witcher Store Games",
       "hero.titlePrefix": "عالمك الأسرع والأكثر أماناً لـ",
       "hero.description":
-        "تطبيق متكامل لشحن الألعاب والبطاقات الرقمية بتجربة سريعة وعصرية: محفظة إلكترونية ذكية، أكواد خصم وقسائم، تتبع لحظي لحالة كل طلب، ودردشة فورية مع الدعم الفني — مع تحديثات تلقائية مباشرة من مستودع GitHub الرسمي.",
+        "تطبيق متكامل لشحن الألعاب والبطاقات الرقمية بتجربة سريعة وعصرية: محفظة إلكترونية ذكية، أكواد خصم وقسائم، تتبع لحظي لحالة كل طلب، ودردشة فورية مع الدعم الفني — مع تحديثات رسمية تلقائية فور إطلاقها.",
       "hero.downloadCta": "تحميل التطبيق مباشرة (APK)",
       "hero.websiteCta": "الموقع الرسمي",
       "hero.metaVersion": "أحدث إصدار",
       "hero.metaPlatform": "النظام المدعوم",
       "hero.metaSource": "المصدر الرسمي",
+      "hero.metaSourceVal": "نسخة موثقة",
       "hero.chip1Title": "تحديثات تلقائية",
-      "hero.chip1Sub": "مزامنة من GitHub",
+      "hero.chip1Sub": "مزامنة رسمية فورية",
       "hero.chip2Title": "حماية كاملة",
       "hero.chip2Sub": "App Check & Biometric",
       "features.tag": "لماذا Witcher Store Games؟",
@@ -59,10 +77,10 @@
       "features.f6Title": "نظام مكافآت الإحالة",
       "features.f6Desc":
         "احصل على كود إحالة خاص بك وشاركه مع أصدقائك لمتابعة استخداماته ومكافآتك مباشرة داخل حسابك.",
-      "showcase.tag": "الهوية البصرية للتطبيق",
-      "showcase.title": "مطابق تماماً لواجهة Witcher Store Games",
+      "showcase.tag": "الهوية البصرية والأقسام",
+      "showcase.title": "تصميم رسمي حصري لكل أقسام Witcher Store Games",
       "showcase.subtitle":
-        "معاينة مرئية تستخدم نفس الألوان الرسمية والشعار الأصلي والرسومات المدمجة داخل التطبيق الفعلي.",
+        "تصميمات جديدة وموحدة بهوية التطبيق الداكنة وألوانه الرسمية ومختومة بشعار Witcher Store Games الرسمي.",
       "showcase.card1Badge": "شحن مباشر",
       "showcase.card1Desc":
         "باقات شحن شدات متعددة بأسعار واضحة مع دعم الأقسام الفرعية وتتبع حالة الشحن.",
@@ -73,10 +91,18 @@
       "showcase.card3Title": "بطاقات واشتراكات VIP",
       "showcase.card3Desc":
         "بطاقات الألعاب واشتراكات المواسم مع إمكانية تطبيق أكواد الخصم ومراجعة الطلبات.",
+      "showcase.card4Badge": "قسائم فورية",
+      "showcase.card4Title": "بطاقات الهدايا والقسائم الرقمية",
+      "showcase.card4Desc":
+        "بطاقات شحن المتاجر الرقمية وأكواد القسائم الترويجية بتسليم موثوق وفوري داخل حسابك.",
+      "showcase.card5Badge": "PC & Console",
+      "showcase.card5Title": "ألعاب الكونسول والكمبيوتر",
+      "showcase.card5Desc":
+        "شحن واشتراكات منصات الألعاب الكبرى مثل PlayStation وXbox وSteam بأسعار تنافسية ودعم متواصل.",
       "download.tag": "مركز التحميل الرسمي",
-      "download.title": "حمّل أحدث إصدار APK مباشرة من GitHub",
+      "download.title": "حمّل أحدث إصدار APK رسمي مباشرة",
       "download.subtitle":
-        "يتم جلب بيانات الإصدار ورابط ملف APK الحقيقي تلقائياً من مستودع GitHub الرسمي بدون أي روابط وهمية.",
+        "يتم جلب بيانات الإصدار ورابط ملف APK الرسمي تلقائياً فور نشر أي تحديث جديد بدون أي روابط وهمية.",
       "download.loadingStatus": "جاري جلب بيانات الإصدار...",
       "download.latestStatus": "أحدث إصدار رسمي",
       "download.unavailableStatus": "تعذر التحقق حالياً",
@@ -88,20 +114,20 @@
       "download.sizeLabel": "حجم الملف",
       "download.summaryTitle": "وصف أحدث تحديث",
       "download.loadingSummary":
-        "جاري الاتصال بمستودع GitHub الرسمي لقراءة تفاصيل آخر إصدار...",
+        "جاري الاتصال بخادم التحديثات الرسمي لقراءة تفاصيل آخر إصدار...",
       "download.checkingBtn": "جاري التحقق من رابط APK الرسمي...",
       "download.downloadNow": "تحميل APK مباشر",
-      "download.openReleasePage": "فتح صفحة الإصدار على GitHub",
-      "download.githubBtn": "عرض الإصدارات على GitHub",
-      "download.sourceNote": `المصدر الرسمي: ${RELEASES_PAGE_URL}`,
-      "updates.tag": "سجل التحديثات التلقائي",
-      "updates.title": "تابع كل إصدار وتعديل فور نشره",
+      "download.openReleasePage": "فتح صفحة التحميل الرسمية",
+      "download.sourceNote":
+        "نسخة رسمية موثقة ومحدثة تلقائياً من Witcher Store Games.",
+      "updates.tag": "آخر تحديث رسمي",
+      "updates.title": "تفاصيل أحدث إصدار من Witcher Store Games",
       "updates.subtitle":
-        "كل إصدار يُنشر على GitHub يظهر هنا تلقائياً مع تفاصيل الإضافات الجديدة، الإصلاحات، ورابط التحميل المباشر.",
+        "يُعرض هنا آخر تحديث منشور تلقائياً مع أهم الإضافات الجديدة والإصلاحات ورابط التحميل المباشر.",
       "community.tag": "القنوات الرسمية والدعم",
       "community.title": "تواصل مع فريق Witcher Store Games",
       "community.subtitle":
-        "روابط رسمية موثقة لخدمة العملاء، مجتمع اللاعبين، قناة الإعلانات، والمستودع البرمجي.",
+        "روابط رسمية موثقة لخدمة العملاء، مجتمع اللاعبين، وقناة الإعلانات والعروض.",
       "community.waSupportTitle": "دعم واتساب المباشر",
       "community.waSupportDesc":
         "تواصل مباشر مع فريق الدعم الفني للرد على الاستفسارات ومتابعة الطلبات.",
@@ -111,46 +137,44 @@
       "community.waChannelTitle": "قناة الإعلانات الرسمية",
       "community.waChannelDesc":
         "إشعارات العروض اليومية وإعلانات الإصدارات الجديدة فور صدورها.",
-      "community.githubTitle": "مستودع GitHub الرسمي",
-      "community.githubDesc":
-        "تابع الإصدارات المنشورة وسجل التغييرات الرسمي مباشرة من GitHub.",
       "footer.copy": "© 2026 Witcher Store Games — Mahmoudi-Tech. جميع الحقوق محفوظة.",
       "dynamic.notSpecified": "غير مذكور",
-      "dynamic.noNotes": "لم تُضف ملاحظات تفصيلية لهذا الإصدار على GitHub بعد.",
+      "dynamic.noNotes": "لم تُضف ملاحظات تفصيلية لهذا الإصدار بعد.",
       "dynamic.groupFeatures": "الإضافات والمميزات الجديدة",
       "dynamic.groupFixes": "الإصلاحات والتحسينات",
       "dynamic.groupGeneral": "تفاصيل الإصدار",
       "dynamic.latestBadge": "أحدث إصدار",
-      "dynamic.downloadThis": "تحميل APK لهذا الإصدار",
-      "dynamic.viewOnGitHub": "صفحة الإصدار",
+      "dynamic.downloadThis": "تحميل هذا الإصدار (APK)",
+      "dynamic.viewRelease": "صفحة الإصدار الرسمية",
       "dynamic.noApkAlertTitle": "لم يتم العثور على ملف APK مباشر في هذا الإصدار",
       "dynamic.noApkAlertMsg":
-        "يمكنك فتح صفحة الإصدارات الرسمية على GitHub للتحقق من الملفات المرفقة فور رفعها.",
-      "dynamic.fetchErrorTitle": "تعذر جلب بيانات الإصدارات من GitHub حالياً",
+        "يمكنك المحاولة لاحقاً أو فتح صفحة التحميل الرسمية للتحقق من الملف فور رفعه.",
+      "dynamic.fetchErrorTitle": "تعذر جلب بيانات أحدث إصدار حالياً",
       "dynamic.fetchErrorMsg":
-        "قد يكون هناك انقطاع مؤقت أو تم بلوغ حد الطلبات في GitHub. لا يتم عرض أي إصدارات وهمية — يمكنك المحاولة لاحقاً أو فتح صفحة GitHub الرسمية مباشرة.",
+        "قد يكون هناك انقطاع مؤقت في خادم التحديثات. لا يتم عرض أي إصدارات وهمية — يرجى إعادة المحاولة بعد قليل.",
       "dynamic.emptyReleases":
-        "لا توجد إصدارات منشورة حالياً على مستودع GitHub الرسمي."
+        "لا توجد إصدارات منشورة حالياً."
     },
     en: {
       "brand.tagline": "Official Game Top-Up Store",
       "nav.features": "Features",
-      "nav.showcase": "Visual Identity",
+      "nav.showcase": "Games & Cards",
       "nav.download": "Download Center",
-      "nav.updates": "Updates",
+      "nav.updates": "Latest Update",
       "nav.community": "Support & Community",
       "nav.getApp": "Download APK",
       "hero.badge": "Official Witcher Store Games Website",
       "hero.titlePrefix": "The fastest, safest way to power",
       "hero.description":
-        "A complete app for game top-ups and digital cards: smart wallet, discount codes & vouchers, real-time order tracking, instant support chat, and automatic releases synced straight from GitHub.",
+        "A complete app for game top-ups and digital cards: smart wallet, discount codes & vouchers, real-time order tracking, instant support chat, and automatic official updates as soon as they launch.",
       "hero.downloadCta": "Download Official APK",
       "hero.websiteCta": "Official Website",
       "hero.metaVersion": "Latest Version",
       "hero.metaPlatform": "Platform",
       "hero.metaSource": "Official Source",
+      "hero.metaSourceVal": "Verified Build",
       "hero.chip1Title": "Auto Updates",
-      "hero.chip1Sub": "Synced from GitHub",
+      "hero.chip1Sub": "Instant official sync",
       "hero.chip2Title": "Verified Security",
       "hero.chip2Sub": "App Check & Biometric",
       "features.tag": "Why Witcher Store Games?",
@@ -175,10 +199,10 @@
       "features.f6Title": "Referral Rewards",
       "features.f6Desc":
         "Generate your personal referral code, share it with friends, and monitor rewards in your profile.",
-      "showcase.tag": "App Visual Identity",
-      "showcase.title": "Exact visual match to Witcher Store Games",
+      "showcase.tag": "Visual Identity & Categories",
+      "showcase.title": "Exclusive artwork for every Witcher Store Games section",
       "showcase.subtitle":
-        "Preview showcasing the exact official color tokens, original logo, and artwork bundled in the Android app.",
+        "Redesigned dark-theme visuals matching the app's official palette and stamped with the official Witcher Store Games logo.",
       "showcase.card1Badge": "Direct Top-Up",
       "showcase.card1Desc":
         "Multiple UC tiers with clear pricing, sub-section filtering, and live fulfillment tracking.",
@@ -189,10 +213,18 @@
       "showcase.card3Title": "VIP Cards & Passes",
       "showcase.card3Desc":
         "Seasonal passes and digital gift cards with full discount code support and order review.",
+      "showcase.card4Badge": "Instant Vouchers",
+      "showcase.card4Title": "Gift Cards & Digital Vouchers",
+      "showcase.card4Desc":
+        "Digital store top-up cards and promo vouchers delivered securely inside your account.",
+      "showcase.card5Badge": "PC & Console",
+      "showcase.card5Title": "Console & PC Games",
+      "showcase.card5Desc":
+        "Subscriptions and credits for PlayStation, Xbox, and Steam with competitive pricing and live support.",
       "download.tag": "Official Download Center",
-      "download.title": "Download the latest APK directly from GitHub",
+      "download.title": "Download the latest official APK",
       "download.subtitle":
-        "Release metadata and real APK links are fetched automatically from the official GitHub repository — zero fake links.",
+        "Release details and the verified APK link are fetched automatically as soon as a new version is published — zero fake links.",
       "download.loadingStatus": "Fetching release info...",
       "download.latestStatus": "Latest Official Release",
       "download.unavailableStatus": "Temporarily Unavailable",
@@ -204,20 +236,20 @@
       "download.sizeLabel": "File Size",
       "download.summaryTitle": "Latest Update Summary",
       "download.loadingSummary":
-        "Connecting to the official GitHub repository for the latest release notes...",
+        "Connecting to the official update server for the latest release notes...",
       "download.checkingBtn": "Checking official APK link...",
       "download.downloadNow": "Download Direct APK",
-      "download.openReleasePage": "Open Release on GitHub",
-      "download.githubBtn": "View All GitHub Releases",
-      "download.sourceNote": `Official Source: ${RELEASES_PAGE_URL}`,
-      "updates.tag": "Automatic Changelog",
-      "updates.title": "Every release synced automatically",
+      "download.openReleasePage": "Open Official Download Page",
+      "download.sourceNote":
+        "Verified official build automatically synced by Witcher Store Games.",
+      "updates.tag": "Latest Official Update",
+      "updates.title": "What's new in the latest release",
       "updates.subtitle":
-        "Whenever a new release is published on GitHub, it appears here automatically with features, fixes, and download links.",
+        "Displays only the newest published release automatically with new features, fixes, and direct download link.",
       "community.tag": "Official Channels",
       "community.title": "Connect with Witcher Store Games",
       "community.subtitle":
-        "Verified links for customer support, the player community, official announcements, and the GitHub repository.",
+        "Verified links for customer support, the player community, and official announcements.",
       "community.waSupportTitle": "WhatsApp Direct Support",
       "community.waSupportDesc":
         "Reach our support team directly for order help and quick inquiries.",
@@ -227,30 +259,27 @@
       "community.waChannelTitle": "Official Announcements Channel",
       "community.waChannelDesc":
         "Daily deals and new app release notices as soon as they go live.",
-      "community.githubTitle": "Official GitHub Repository",
-      "community.githubDesc":
-        "Inspect published releases and official changelogs straight on GitHub.",
       "footer.copy": "© 2026 Witcher Store Games — Mahmoudi-Tech. All rights reserved.",
       "dynamic.notSpecified": "Not specified",
-      "dynamic.noNotes": "No release notes were provided for this release on GitHub yet.",
+      "dynamic.noNotes": "No release notes were provided for this release yet.",
       "dynamic.groupFeatures": "New Features & Additions",
       "dynamic.groupFixes": "Fixes & Improvements",
       "dynamic.groupGeneral": "Release Details",
       "dynamic.latestBadge": "Latest",
       "dynamic.downloadThis": "Download APK",
-      "dynamic.viewOnGitHub": "Release Page",
+      "dynamic.viewRelease": "Official Release Page",
       "dynamic.noApkAlertTitle": "No direct APK file found for this release",
       "dynamic.noApkAlertMsg":
-        "Open the official GitHub releases page to check attached files once uploaded.",
-      "dynamic.fetchErrorTitle": "Unable to load GitHub releases right now",
+        "Please check back shortly or open the official download page once the file is uploaded.",
+      "dynamic.fetchErrorTitle": "Unable to load the latest release right now",
       "dynamic.fetchErrorMsg":
-        "GitHub may be temporarily unreachable or rate-limited. No mock versions are shown — please retry shortly or open the official GitHub page directly.",
+        "The update server may be temporarily unreachable. No mock versions are shown — please retry shortly.",
       "dynamic.emptyReleases":
-        "No published releases were found in the official GitHub repository yet."
+        "No published releases were found yet."
     }
   };
 
-  let currentLang = localStorage.getItem("witcher_site_lang") === "en" ? "en" : "ar";
+  let currentLang = safeStorageGet("witcher_site_lang") === "en" ? "en" : "ar";
   let loadedReleases = [];
   let lastFetchFailed = false;
 
@@ -328,10 +357,12 @@
     const fixes = [];
     const general = [];
     let currentBucket = "general";
+    let sawBullet = false;
 
     for (const line of lines) {
       const cleanHeading = line.replace(/^#+\s*/, "").replace(/\*\*/g, "").trim();
       if (/^#{1,4}\s/.test(line)) {
+        sawBullet = false;
         if (/fix|bug|improv|perf|optim|security|إصلاح|اصلاح|تحسين|تسريع|أمان|امان/i.test(cleanHeading)) {
           currentBucket = "fixes";
         } else if (/feat|new|add|release|update|إضاف|اضاف|جديد|مميز|تحديث/i.test(cleanHeading)) {
@@ -342,12 +373,33 @@
         continue;
       }
 
+      const isBullet = /^[-*•]\s+/.test(line);
       const stripped = line.replace(/^[-*•]\s+/, "").replace(/\*\*/g, "").trim();
       if (!stripped) continue;
 
-      if (/fix|bug|crash|error|improv|optim|faster|إصلاح|اصلاح|خطأ|مشكلة|تحسين|تسريع/i.test(stripped)) {
+      // Treat short Arabic/English section headers ending with ":" as bucket switches
+      if (/[:：]$/.test(stripped) && stripped.length <= 45) {
+        sawBullet = false;
+        if (/fix|bug|improv|perf|optim|security|إصلاح|اصلاح|تحسين|تسريع|أمان|امان/i.test(stripped)) {
+          currentBucket = "fixes";
+        } else if (/feat|new|add|release|update|إضاف|اضاف|جديد|مميز|تحديث/i.test(stripped)) {
+          currentBucket = "features";
+        } else {
+          currentBucket = "general";
+        }
+        continue;
+      }
+
+      if (isBullet) {
+        sawBullet = true;
+      } else if (sawBullet) {
+        currentBucket = "general";
+        sawBullet = false;
+      }
+
+      if (isBullet && /fix|bug|crash|error|improv|optim|faster|إصلاح|اصلاح|خطأ|مشكلة|تحسين|تسريع/i.test(stripped)) {
         fixes.push(stripped);
-      } else if (/add|new|feat|support|launch|إضاف|اضاف|جديد|ميزة|دعم|إنشاء|انشاء/i.test(stripped)) {
+      } else if (isBullet && /add|new|feat|support|launch|إضاف|اضاف|جديد|ميزة|دعم|إنشاء|انشاء/i.test(stripped)) {
         features.push(stripped);
       } else if (currentBucket === "features") {
         features.push(stripped);
@@ -361,72 +413,70 @@
     return { features, fixes, general };
   }
 
-  function parseAtomFeed(xmlText) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(xmlText, "application/xml");
-    if (doc.querySelector("parsererror")) return [];
-    const entries = Array.from(doc.querySelectorAll("entry"));
-    return entries.map((entry) => {
-      const title = entry.querySelector("title")?.textContent?.trim() || "";
-      const linkHref = entry.querySelector("link")?.getAttribute("href")?.trim() || "";
-      const updated = entry.querySelector("updated")?.textContent?.trim() || "";
-      const rawContent = entry.querySelector("content")?.textContent || "";
-      // Strip HTML tags safely using DOMParser
-      const htmlDoc = parser.parseFromString(rawContent, "text/html");
-      const plainBody = (htmlDoc.body.textContent || "").trim();
-      const tagMatch = linkHref.match(/\/releases\/tag\/([^/?#]+)/);
-      const tag = tagMatch ? decodeURIComponent(tagMatch[1]) : title;
-      return {
-        tag_name: tag,
-        name: title,
-        published_at: updated,
-        body: plainBody,
-        html_url: isSafeHttpsUrl(linkHref) ? linkHref : RELEASES_PAGE_URL,
-        assets: []
-      };
-    });
+  async function fetchJsonWithTimeout(url) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS) : null;
+    try {
+      // Simple GET with no custom headers avoids CORS preflight issues across browsers
+      const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
-  async function fetchReleasesFromGitHub(forceRefresh) {
-    if (!forceRefresh) {
+  function readCachedReleases() {
+    try {
+      const cachedRaw = safeStorageGet(CACHE_KEY);
+      if (!cachedRaw) return null;
+      const cached = JSON.parse(cachedRaw);
+      if (cached && Array.isArray(cached.data) && cached.data.length > 0) {
+        return cached;
+      }
+    } catch {
+      // Ignore corrupt cache
+    }
+    return null;
+  }
+
+  async function fetchReleases(forceRefresh) {
+    const cached = readCachedReleases();
+    if (!forceRefresh && cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+      return cached.data;
+    }
+
+    try {
+      let latest = null;
       try {
-        const cachedRaw = localStorage.getItem(CACHE_KEY);
-        if (cachedRaw) {
-          const cached = JSON.parse(cachedRaw);
-          if (cached && Array.isArray(cached.data) && Date.now() - cached.ts < CACHE_TTL_MS) {
-            return cached.data;
-          }
+        const single = await fetchJsonWithTimeout(LATEST_RELEASE_API_URL);
+        if (single && typeof single === "object" && !single.draft && single.tag_name) {
+          latest = single;
         }
       } catch {
-        // Ignore corrupt cache
+        // Fallback to list endpoint (handles repos with prereleases only or transient glitches)
       }
-    }
 
-    const res = await fetch(RELEASES_API_URL, {
-      headers: { Accept: "application/vnd.github+json" },
-      cache: "no-store"
-    });
+      if (!latest) {
+        const list = await fetchJsonWithTimeout(RELEASES_LIST_API_URL);
+        if (Array.isArray(list)) {
+          const nonDraft = list.filter((r) => r && !r.draft);
+          latest = nonDraft.find((r) => !r.prerelease) || nonDraft[0] || null;
+        }
+      }
 
-    if (res.ok) {
-      const data = await res.json();
-      const valid = Array.isArray(data) ? data.filter((r) => !r.draft) : [];
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: valid }));
-      } catch {
-        // Ignore storage quota errors
+      const valid = latest ? [latest] : [];
+      if (valid.length > 0) {
+        safeStorageSet(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: valid }));
       }
       return valid;
+    } catch (err) {
+      // Use last verified cached release if temporarily rate-limited or offline
+      if (cached && cached.data.length > 0) {
+        return cached.data;
+      }
+      throw err;
     }
-
-    // Fallback to official GitHub Releases Atom feed if API rate-limited
-    const atomRes = await fetch(RELEASES_ATOM_URL, { cache: "no-store" });
-    if (atomRes.ok) {
-      const xml = await atomRes.text();
-      const parsed = parseAtomFeed(xml);
-      if (parsed.length > 0) return parsed;
-    }
-
-    throw new Error(`GitHub HTTP ${res.status}`);
   }
 
   function createNoteGroup(title, items, className) {
@@ -474,9 +524,9 @@
     const latestDate = document.getElementById("latestDateValue");
     const latestSize = document.getElementById("latestSizeValue");
     const summaryBox = document.getElementById("latestSummaryContent");
-    const alertBox = document.getElementById("githubAlertBox");
-    const alertTitle = document.getElementById("githubAlertTitle");
-    const alertMsg = document.getElementById("githubAlertMessage");
+    const alertBox = document.getElementById("releaseAlertBox");
+    const alertTitle = document.getElementById("releaseAlertTitle");
+    const alertMsg = document.getElementById("releaseAlertMessage");
     const dlBtn = document.getElementById("directApkDownloadBtn");
     const dlLabel = document.getElementById("directApkDownloadLabel");
     const changelogContainer = document.getElementById("changelogContainer");
@@ -550,118 +600,110 @@
       alertMsg.textContent = t("dynamic.noApkAlertMsg");
     }
 
-    // Build full changelog timeline
+    // Show ONLY the latest update card
     changelogContainer.textContent = "";
-    loadedReleases.forEach((rel, index) => {
-      const card = document.createElement("article");
-      card.className = index === 0 ? "release-card is-latest" : "release-card";
+    const card = document.createElement("article");
+    card.className = "release-card is-latest";
 
-      const header = document.createElement("div");
-      header.className = "release-header";
+    const header = document.createElement("div");
+    header.className = "release-header";
 
-      const titleGroup = document.createElement("div");
-      titleGroup.className = "release-title-group";
+    const titleGroup = document.createElement("div");
+    titleGroup.className = "release-title-group";
 
-      const tagEl = document.createElement("span");
-      tagEl.className = "release-tag";
-      const relVer = normalizeVersion(rel.tag_name) || rel.tag_name;
-      tagEl.textContent = relVer ? `v${relVer}` : (rel.name || "Release");
-      titleGroup.appendChild(tagEl);
+    const tagEl = document.createElement("span");
+    tagEl.className = "release-tag";
+    tagEl.textContent = cleanVer ? `v${cleanVer}` : (latest.name || "Release");
+    titleGroup.appendChild(tagEl);
 
-      if (index === 0) {
-        const latestBadge = document.createElement("span");
-        latestBadge.className = "status-pill";
-        latestBadge.textContent = t("dynamic.latestBadge");
-        titleGroup.appendChild(latestBadge);
-      }
+    const latestBadge = document.createElement("span");
+    latestBadge.className = "status-pill";
+    latestBadge.textContent = t("dynamic.latestBadge");
+    titleGroup.appendChild(latestBadge);
 
-      const relBuild = extractVersionCode(rel.body, rel.name);
-      if (relBuild) {
-        const buildBadge = document.createElement("span");
-        buildBadge.className = "status-pill status-neutral";
-        buildBadge.textContent = `Build ${relBuild}`;
-        titleGroup.appendChild(buildBadge);
-      }
+    if (buildNum) {
+      const buildBadge = document.createElement("span");
+      buildBadge.className = "status-pill status-neutral";
+      buildBadge.textContent = `Build ${buildNum}`;
+      titleGroup.appendChild(buildBadge);
+    }
 
-      const dateEl = document.createElement("span");
-      dateEl.className = "release-date";
-      dateEl.textContent = formatDate(rel.published_at || rel.created_at);
+    const dateEl = document.createElement("span");
+    dateEl.className = "release-date";
+    dateEl.textContent = formatDate(latest.published_at || latest.created_at);
 
-      header.appendChild(titleGroup);
-      header.appendChild(dateEl);
-      card.appendChild(header);
+    header.appendChild(titleGroup);
+    header.appendChild(dateEl);
+    card.appendChild(header);
 
-      const groups = document.createElement("div");
-      groups.className = "release-body-groups";
-      const parsedNotes = parseReleaseNotes(rel.body);
-      if (parsedNotes.features.length > 0) {
-        groups.appendChild(createNoteGroup(t("dynamic.groupFeatures"), parsedNotes.features, "group-features"));
-      }
-      if (parsedNotes.fixes.length > 0) {
-        groups.appendChild(createNoteGroup(t("dynamic.groupFixes"), parsedNotes.fixes, "group-fixes"));
-      }
-      if (parsedNotes.general.length > 0) {
-        groups.appendChild(createNoteGroup(t("dynamic.groupGeneral"), parsedNotes.general, "group-general"));
-      }
-      if (
-        parsedNotes.features.length === 0 &&
-        parsedNotes.fixes.length === 0 &&
-        parsedNotes.general.length === 0
-      ) {
-        const emptyNote = document.createElement("div");
-        emptyNote.className = "note-group group-general";
-        const p = document.createElement("p");
-        p.className = "muted-note";
-        p.textContent = t("dynamic.noNotes");
-        emptyNote.appendChild(p);
-        groups.appendChild(emptyNote);
-      }
-      card.appendChild(groups);
+    const groups = document.createElement("div");
+    groups.className = "release-body-groups";
+    const parsedNotes = parseReleaseNotes(latest.body);
+    if (parsedNotes.features.length > 0) {
+      groups.appendChild(createNoteGroup(t("dynamic.groupFeatures"), parsedNotes.features, "group-features"));
+    }
+    if (parsedNotes.fixes.length > 0) {
+      groups.appendChild(createNoteGroup(t("dynamic.groupFixes"), parsedNotes.fixes, "group-fixes"));
+    }
+    if (parsedNotes.general.length > 0) {
+      groups.appendChild(createNoteGroup(t("dynamic.groupGeneral"), parsedNotes.general, "group-general"));
+    }
+    if (
+      parsedNotes.features.length === 0 &&
+      parsedNotes.fixes.length === 0 &&
+      parsedNotes.general.length === 0
+    ) {
+      const emptyNote = document.createElement("div");
+      emptyNote.className = "note-group group-general";
+      const p = document.createElement("p");
+      p.className = "muted-note";
+      p.textContent = t("dynamic.noNotes");
+      emptyNote.appendChild(p);
+      groups.appendChild(emptyNote);
+    }
+    card.appendChild(groups);
 
-      const footer = document.createElement("div");
-      footer.className = "release-footer";
+    const footer = document.createElement("div");
+    footer.className = "release-footer";
 
-      const relApk = selectBestApkAsset(rel.assets);
-      const relSize = relApk ? formatBytesToMb(relApk.size) : null;
-      const metaSpan = document.createElement("span");
-      metaSpan.className = "release-meta-inline";
-      metaSpan.textContent = relSize
-        ? `${relApk.name} • ${relSize}`
-        : rel.name || `Witcher Store Games v${relVer}`;
-      footer.appendChild(metaSpan);
+    const metaSpan = document.createElement("span");
+    metaSpan.className = "release-meta-inline";
+    metaSpan.textContent = sizeText
+      ? `${apk.name} • ${sizeText}`
+      : latest.name || `Witcher Store Games v${cleanVer}`;
+    footer.appendChild(metaSpan);
 
-      const actions = document.createElement("div");
-      actions.style.display = "flex";
-      actions.style.flexWrap = "wrap";
-      actions.style.gap = "0.55rem";
+    const actions = document.createElement("div");
+    actions.style.display = "flex";
+    actions.style.flexWrap = "wrap";
+    actions.style.gap = "0.55rem";
 
-      if (relApk && isSafeHttpsUrl(relApk.browser_download_url)) {
-        const aApk = document.createElement("a");
-        aApk.className = "btn btn-primary btn-sm";
-        aApk.href = relApk.browser_download_url;
-        aApk.target = "_blank";
-        aApk.rel = "noopener noreferrer";
-        aApk.textContent = t("dynamic.downloadThis");
-        actions.appendChild(aApk);
-      }
-
+    if (apk && isSafeHttpsUrl(apk.browser_download_url)) {
+      const aApk = document.createElement("a");
+      aApk.className = "btn btn-primary btn-sm";
+      aApk.href = apk.browser_download_url;
+      aApk.target = "_blank";
+      aApk.rel = "noopener noreferrer";
+      aApk.textContent = t("dynamic.downloadThis");
+      actions.appendChild(aApk);
+    } else {
       const aPage = document.createElement("a");
       aPage.className = "btn btn-outline btn-sm";
-      aPage.href = isSafeHttpsUrl(rel.html_url) ? rel.html_url : RELEASES_PAGE_URL;
+      aPage.href = safeReleaseUrl;
       aPage.target = "_blank";
       aPage.rel = "noopener noreferrer";
-      aPage.textContent = t("dynamic.viewOnGitHub");
+      aPage.textContent = t("dynamic.viewRelease");
       actions.appendChild(aPage);
+    }
 
-      footer.appendChild(actions);
-      card.appendChild(footer);
-      changelogContainer.appendChild(card);
-    });
+    footer.appendChild(actions);
+    card.appendChild(footer);
+    changelogContainer.appendChild(card);
   }
 
   function applyLanguage(lang) {
     currentLang = lang === "en" ? "en" : "ar";
-    localStorage.setItem("witcher_site_lang", currentLang);
+    safeStorageSet("witcher_site_lang", currentLang);
     document.documentElement.lang = currentLang;
     document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
 
@@ -685,7 +727,7 @@
     if (refreshBtn) refreshBtn.disabled = true;
 
     try {
-      loadedReleases = await fetchReleasesFromGitHub(forceRefresh);
+      loadedReleases = await fetchReleases(forceRefresh);
       lastFetchFailed = false;
     } catch {
       loadedReleases = [];
