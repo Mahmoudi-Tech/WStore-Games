@@ -1091,17 +1091,30 @@
     const bar = document.getElementById("scrollProgress");
     const topBtn = document.getElementById("scrollTopBtn");
 
+    const syncTopBtnLabel = () => {
+      if (!topBtn) return;
+      const label = currentLang === "en" ? "Back to top" : "العودة للأعلى";
+      topBtn.setAttribute("aria-label", label);
+      topBtn.setAttribute("title", label);
+    };
+
+    const getScrollTop = () =>
+      window.scrollY || window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+
     const update = () => {
+      const scrollTop = getScrollTop();
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+      const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
       if (bar) bar.style.width = `${pct}%`;
       if (topBtn) {
-        if (window.scrollY > 420) topBtn.classList.remove("hidden");
-        else topBtn.classList.add("hidden");
+        if (scrollTop > 100) topBtn.classList.add("is-visible");
+        else topBtn.classList.remove("is-visible");
       }
+      syncTopBtnLabel();
     };
 
     window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
     if (topBtn) {
       topBtn.addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
