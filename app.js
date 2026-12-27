@@ -1,7 +1,10 @@
 /* =========================================================================
    Witcher Store Games — Official Website Logic
-   Automatic release sync (no fake data or mock versions), displays the
-   latest release only, safe DOM rendering, AR/EN i18n, and smooth UX.
+   - Zero visible download URLs in DOM (button-triggered direct downloads)
+   - Latest release only, live automatic sync (no fake/mock versions)
+   - Safe storage & CORS-friendly fetch with fallback chain
+   - Interactive 3D emblem tilt, spotlight hover glow, lightbox & toasts
+   - Full AR/EN i18n
    ========================================================================= */
 
 (function () {
@@ -11,8 +14,7 @@
   const REPO_NAME = "WStore-Games";
   const LATEST_RELEASE_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
   const RELEASES_LIST_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases?per_page=5`;
-  const RELEASES_PAGE_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`;
-  const CACHE_KEY = "witcher_store_latest_release_v3";
+  const CACHE_KEY = "witcher_store_latest_release_v4";
   const CACHE_TTL_MS = 5 * 60 * 1000;
   const FETCH_TIMEOUT_MS = 10000;
 
@@ -28,33 +30,57 @@
     try {
       window.localStorage.setItem(key, value);
     } catch {
-      // Ignore storage errors in sandboxed / file:// / private contexts
+      // Ignore storage errors in sandboxed / private / file:// contexts
     }
   }
 
   const I18N = {
     ar: {
       "brand.tagline": "المتجر الرسمي لشحن الألعاب",
-      "nav.features": "المميزات",
       "nav.showcase": "الألعاب والبطاقات",
+      "nav.features": "المميزات",
       "nav.download": "مركز التحميل",
       "nav.updates": "آخر تحديث",
-      "nav.community": "الدعم والمجتمع",
+      "nav.community": "الدعم",
       "nav.getApp": "تحميل APK",
       "hero.badge": "الموقع الرسمي لتطبيق Witcher Store Games",
-      "hero.titlePrefix": "عالمك الأسرع والأكثر أماناً لـ",
+      "hero.titlePrefix": "عالمك الأسرع والأقوى لـ",
       "hero.description":
-        "تطبيق متكامل لشحن الألعاب والبطاقات الرقمية بتجربة سريعة وعصرية: محفظة إلكترونية ذكية، أكواد خصم وقسائم، تتبع لحظي لحالة كل طلب، ودردشة فورية مع الدعم الفني — مع تحديثات رسمية تلقائية فور إطلاقها.",
+        "تطبيق متكامل لشحن الألعاب والبطاقات الرقمية بتجربة فائقة السرعة والأمان: محفظة إلكترونية ذكية، أكواد خصم وقسائم، تتبع لحظي لحالة كل طلب، ودردشة فورية مع الدعم الفني — مع تحديثات رسمية تلقائية فور إطلاقها.",
       "hero.downloadCta": "تحميل التطبيق مباشرة (APK)",
-      "hero.websiteCta": "الموقع الرسمي",
+      "hero.updatesCta": "استعراض آخر تحديث",
       "hero.metaVersion": "أحدث إصدار",
+      "hero.metaSize": "حجم التطبيق",
       "hero.metaPlatform": "النظام المدعوم",
-      "hero.metaSource": "المصدر الرسمي",
-      "hero.metaSourceVal": "نسخة موثقة",
+      "hero.metaSource": "حالة النسخة",
+      "hero.metaSourceVal": "رسمية موثقة",
       "hero.chip1Title": "تحديثات تلقائية",
       "hero.chip1Sub": "مزامنة رسمية فورية",
       "hero.chip2Title": "حماية كاملة",
       "hero.chip2Sub": "App Check & Biometric",
+      "showcase.tag": "عالم الألعاب والبطاقات",
+      "showcase.title": "تصميم رسمي حصري لكل أقسام Witcher Store Games",
+      "showcase.subtitle":
+        "تصميمات احترافية موحدة بألوان التطبيق الرسمية ومختومة بشعار Witcher Store Games الرسمي — اضغط على أي صورة لعرضها بالحجم الكامل.",
+      "showcase.zoom": "عرض كامل",
+      "showcase.card1Badge": "شحن مباشر",
+      "showcase.card1Desc":
+        "باقات شحن شدات متعددة بأسعار واضحة مع دعم الأقسام الفرعية وتتبع حالة الشحن.",
+      "showcase.card2Badge": "تسليم سريع",
+      "showcase.card2Desc":
+        "شحن الجواهر والعروض عبر واجهة بسيطة تدعم إدخال معرف اللاعب وإرفاق الإيصال بأمان.",
+      "showcase.card3Badge": "VIP & Pass",
+      "showcase.card3Title": "بطاقات واشتراكات VIP",
+      "showcase.card3Desc":
+        "بطاقات الألعاب واشتراكات المواسم مع إمكانية تطبيق أكواد الخصم ومراجعة الطلبات.",
+      "showcase.card4Badge": "قسائم فورية",
+      "showcase.card4Title": "بطاقات الهدايا والقسائم الرقمية",
+      "showcase.card4Desc":
+        "بطاقات شحن المتاجر الرقمية وأكواد القسائم الترويجية بتسليم موثوق وفوري داخل حسابك.",
+      "showcase.card5Badge": "PC & Console",
+      "showcase.card5Title": "ألعاب الكونسول والكمبيوتر",
+      "showcase.card5Desc":
+        "شحن واشتراكات منصات الألعاب الكبرى مثل PlayStation وXbox وSteam بأسعار تنافسية ودعم متواصل.",
       "features.tag": "لماذا Witcher Store Games؟",
       "features.title": "مميزات مصممة خصيصاً للاعبين",
       "features.subtitle":
@@ -77,53 +103,36 @@
       "features.f6Title": "نظام مكافآت الإحالة",
       "features.f6Desc":
         "احصل على كود إحالة خاص بك وشاركه مع أصدقائك لمتابعة استخداماته ومكافآتك مباشرة داخل حسابك.",
-      "showcase.tag": "الهوية البصرية والأقسام",
-      "showcase.title": "تصميم رسمي حصري لكل أقسام Witcher Store Games",
-      "showcase.subtitle":
-        "تصميمات جديدة وموحدة بهوية التطبيق الداكنة وألوانه الرسمية ومختومة بشعار Witcher Store Games الرسمي.",
-      "showcase.card1Badge": "شحن مباشر",
-      "showcase.card1Desc":
-        "باقات شحن شدات متعددة بأسعار واضحة مع دعم الأقسام الفرعية وتتبع حالة الشحن.",
-      "showcase.card2Badge": "تسليم سريع",
-      "showcase.card2Desc":
-        "شحن الجواهر والعروض عبر واجهة بسيطة تدعم إدخال معرف اللاعب وإرفاق الإيصال بأمان.",
-      "showcase.card3Badge": "VIP & Pass",
-      "showcase.card3Title": "بطاقات واشتراكات VIP",
-      "showcase.card3Desc":
-        "بطاقات الألعاب واشتراكات المواسم مع إمكانية تطبيق أكواد الخصم ومراجعة الطلبات.",
-      "showcase.card4Badge": "قسائم فورية",
-      "showcase.card4Title": "بطاقات الهدايا والقسائم الرقمية",
-      "showcase.card4Desc":
-        "بطاقات شحن المتاجر الرقمية وأكواد القسائم الترويجية بتسليم موثوق وفوري داخل حسابك.",
-      "showcase.card5Badge": "PC & Console",
-      "showcase.card5Title": "ألعاب الكونسول والكمبيوتر",
-      "showcase.card5Desc":
-        "شحن واشتراكات منصات الألعاب الكبرى مثل PlayStation وXbox وSteam بأسعار تنافسية ودعم متواصل.",
       "download.tag": "مركز التحميل الرسمي",
-      "download.title": "حمّل أحدث إصدار APK رسمي مباشرة",
+      "download.title": "حمّل أحدث إصدار APK بضغطة واحدة",
       "download.subtitle":
-        "يتم جلب بيانات الإصدار ورابط ملف APK الرسمي تلقائياً فور نشر أي تحديث جديد بدون أي روابط وهمية.",
+        "يبدأ التحميل المباشر تلقائياً فور الضغط على الزر بدون إظهار روابط خارجية، وبمزامنة فورية مع أحدث إصدار رسمي.",
+      "download.check1": "✓ تحميل مباشر فوري",
+      "download.check2": "✓ نسخة أصلية موثقة",
+      "download.check3": "✓ بدون إعلانات أو روابط وسيطة",
+      "download.specsTitle": "معلومات النسخة الحالية",
+      "download.specsSub": "تُحدَّث البيانات تلقائياً عند نشر أي إصدار جديد.",
       "download.loadingStatus": "جاري جلب بيانات الإصدار...",
       "download.latestStatus": "أحدث إصدار رسمي",
       "download.unavailableStatus": "تعذر التحقق حالياً",
-      "download.noApkStatus": "لا يوجد ملف APK مرفق",
+      "download.noApkStatus": "لا يوجد ملف مرفق حالياً",
       "download.refresh": "تحديث الآن",
       "download.versionLabel": "رقم الإصدار",
-      "download.buildLabel": "رقم البناء (Version Code)",
-      "download.dateLabel": "تاريخ آخر تحديث",
+      "download.buildLabel": "رقم البناء",
+      "download.dateLabel": "تاريخ الإصدار",
       "download.sizeLabel": "حجم الملف",
-      "download.summaryTitle": "وصف أحدث تحديث",
+      "download.summaryTitle": "ملخص أحدث تحديث",
       "download.loadingSummary":
         "جاري الاتصال بخادم التحديثات الرسمي لقراءة تفاصيل آخر إصدار...",
-      "download.checkingBtn": "جاري التحقق من رابط APK الرسمي...",
+      "download.checkingBtn": "جاري تجهيز ملف التحميل الرسمي...",
       "download.downloadNow": "تحميل APK مباشر",
-      "download.openReleasePage": "فتح صفحة التحميل الرسمية",
+      "download.unavailableBtn": "ملف التحميل غير متوفر حالياً",
       "download.sourceNote":
         "نسخة رسمية موثقة ومحدثة تلقائياً من Witcher Store Games.",
       "updates.tag": "آخر تحديث رسمي",
       "updates.title": "تفاصيل أحدث إصدار من Witcher Store Games",
       "updates.subtitle":
-        "يُعرض هنا آخر تحديث منشور تلقائياً مع أهم الإضافات الجديدة والإصلاحات ورابط التحميل المباشر.",
+        "يُعرض هنا آخر تحديث منشور تلقائياً مع أهم الإضافات الجديدة والإصلاحات وزر التحميل المباشر.",
       "community.tag": "القنوات الرسمية والدعم",
       "community.title": "تواصل مع فريق Witcher Store Games",
       "community.subtitle":
@@ -137,6 +146,9 @@
       "community.waChannelTitle": "قناة الإعلانات الرسمية",
       "community.waChannelDesc":
         "إشعارات العروض اليومية وإعلانات الإصدارات الجديدة فور صدورها.",
+      "community.cta": "تواصل الآن ←",
+      "community.joinCta": "انضم الآن ←",
+      "community.followCta": "تابع القناة ←",
       "footer.copy": "© 2026 Witcher Store Games — Mahmoudi-Tech. جميع الحقوق محفوظة.",
       "dynamic.notSpecified": "غير مذكور",
       "dynamic.noNotes": "لم تُضف ملاحظات تفصيلية لهذا الإصدار بعد.",
@@ -145,38 +157,63 @@
       "dynamic.groupGeneral": "تفاصيل الإصدار",
       "dynamic.latestBadge": "أحدث إصدار",
       "dynamic.downloadThis": "تحميل هذا الإصدار (APK)",
-      "dynamic.viewRelease": "صفحة الإصدار الرسمية",
-      "dynamic.noApkAlertTitle": "لم يتم العثور على ملف APK مباشر في هذا الإصدار",
+      "dynamic.noApkAlertTitle": "ملف التحميل غير مرفق بعد في هذا الإصدار",
       "dynamic.noApkAlertMsg":
-        "يمكنك المحاولة لاحقاً أو فتح صفحة التحميل الرسمية للتحقق من الملف فور رفعه.",
+        "يرجى الضغط على تحديث لاحقاً للتحقق من توفر ملف التثبيت الرسمي.",
       "dynamic.fetchErrorTitle": "تعذر جلب بيانات أحدث إصدار حالياً",
       "dynamic.fetchErrorMsg":
         "قد يكون هناك انقطاع مؤقت في خادم التحديثات. لا يتم عرض أي إصدارات وهمية — يرجى إعادة المحاولة بعد قليل.",
-      "dynamic.emptyReleases":
-        "لا توجد إصدارات منشورة حالياً."
+      "dynamic.emptyReleases": "لا توجد إصدارات منشورة حالياً.",
+      "toast.startingDownload": "جاري بدء تحميل التطبيق الرسمي الآن...",
+      "toast.preparing": "جاري تجهيز أحدث نسخة للتحميل...",
+      "toast.unavailable": "تعذر بدء التحميل حالياً — اضغط تحديث وحاول مجدداً."
     },
     en: {
       "brand.tagline": "Official Game Top-Up Store",
-      "nav.features": "Features",
       "nav.showcase": "Games & Cards",
+      "nav.features": "Features",
       "nav.download": "Download Center",
       "nav.updates": "Latest Update",
-      "nav.community": "Support & Community",
+      "nav.community": "Support",
       "nav.getApp": "Download APK",
       "hero.badge": "Official Witcher Store Games Website",
-      "hero.titlePrefix": "The fastest, safest way to power",
+      "hero.titlePrefix": "The fastest, boldest hub for",
       "hero.description":
         "A complete app for game top-ups and digital cards: smart wallet, discount codes & vouchers, real-time order tracking, instant support chat, and automatic official updates as soon as they launch.",
       "hero.downloadCta": "Download Official APK",
-      "hero.websiteCta": "Official Website",
+      "hero.updatesCta": "View Latest Update",
       "hero.metaVersion": "Latest Version",
+      "hero.metaSize": "App Size",
       "hero.metaPlatform": "Platform",
-      "hero.metaSource": "Official Source",
-      "hero.metaSourceVal": "Verified Build",
+      "hero.metaSource": "Build Status",
+      "hero.metaSourceVal": "Verified Official",
       "hero.chip1Title": "Auto Updates",
       "hero.chip1Sub": "Instant official sync",
       "hero.chip2Title": "Verified Security",
       "hero.chip2Sub": "App Check & Biometric",
+      "showcase.tag": "Games & Cards Universe",
+      "showcase.title": "Exclusive artwork for every Witcher Store Games section",
+      "showcase.subtitle":
+        "Redesigned dark-theme visuals matching the app's official palette and stamped with the official Witcher Store Games logo — tap any card to view full size.",
+      "showcase.zoom": "Full View",
+      "showcase.card1Badge": "Direct Top-Up",
+      "showcase.card1Desc":
+        "Multiple UC tiers with clear pricing, sub-section filtering, and live fulfillment tracking.",
+      "showcase.card2Badge": "Fast Delivery",
+      "showcase.card2Desc":
+        "Diamond packages and offers with simple Player ID entry and secure receipt verification.",
+      "showcase.card3Badge": "VIP & Pass",
+      "showcase.card3Title": "VIP Cards & Passes",
+      "showcase.card3Desc":
+        "Seasonal passes and digital gift cards with full discount code support and order review.",
+      "showcase.card4Badge": "Instant Vouchers",
+      "showcase.card4Title": "Gift Cards & Digital Vouchers",
+      "showcase.card4Desc":
+        "Digital store top-up cards and promo vouchers delivered securely inside your account.",
+      "showcase.card5Badge": "PC & Console",
+      "showcase.card5Title": "Console & PC Games",
+      "showcase.card5Desc":
+        "Subscriptions and credits for PlayStation, Xbox, and Steam with competitive pricing and live support.",
       "features.tag": "Why Witcher Store Games?",
       "features.title": "Built specifically for gamers",
       "features.subtitle":
@@ -199,53 +236,36 @@
       "features.f6Title": "Referral Rewards",
       "features.f6Desc":
         "Generate your personal referral code, share it with friends, and monitor rewards in your profile.",
-      "showcase.tag": "Visual Identity & Categories",
-      "showcase.title": "Exclusive artwork for every Witcher Store Games section",
-      "showcase.subtitle":
-        "Redesigned dark-theme visuals matching the app's official palette and stamped with the official Witcher Store Games logo.",
-      "showcase.card1Badge": "Direct Top-Up",
-      "showcase.card1Desc":
-        "Multiple UC tiers with clear pricing, sub-section filtering, and live fulfillment tracking.",
-      "showcase.card2Badge": "Fast Delivery",
-      "showcase.card2Desc":
-        "Diamond packages and offers with simple Player ID entry and secure receipt verification.",
-      "showcase.card3Badge": "VIP & Pass",
-      "showcase.card3Title": "VIP Cards & Passes",
-      "showcase.card3Desc":
-        "Seasonal passes and digital gift cards with full discount code support and order review.",
-      "showcase.card4Badge": "Instant Vouchers",
-      "showcase.card4Title": "Gift Cards & Digital Vouchers",
-      "showcase.card4Desc":
-        "Digital store top-up cards and promo vouchers delivered securely inside your account.",
-      "showcase.card5Badge": "PC & Console",
-      "showcase.card5Title": "Console & PC Games",
-      "showcase.card5Desc":
-        "Subscriptions and credits for PlayStation, Xbox, and Steam with competitive pricing and live support.",
       "download.tag": "Official Download Center",
-      "download.title": "Download the latest official APK",
+      "download.title": "One-tap official APK download",
       "download.subtitle":
-        "Release details and the verified APK link are fetched automatically as soon as a new version is published — zero fake links.",
+        "Downloads start directly on click with zero exposed external URLs, always synced to the newest official release.",
+      "download.check1": "✓ Instant direct download",
+      "download.check2": "✓ Verified authentic build",
+      "download.check3": "✓ Zero ads or mirror links",
+      "download.specsTitle": "Current Release Details",
+      "download.specsSub": "Automatically updates when a new release is published.",
       "download.loadingStatus": "Fetching release info...",
       "download.latestStatus": "Latest Official Release",
       "download.unavailableStatus": "Temporarily Unavailable",
-      "download.noApkStatus": "No APK Asset Attached",
+      "download.noApkStatus": "No File Attached Yet",
       "download.refresh": "Refresh Now",
       "download.versionLabel": "Version",
-      "download.buildLabel": "Build Number (Version Code)",
-      "download.dateLabel": "Last Updated",
+      "download.buildLabel": "Build Number",
+      "download.dateLabel": "Release Date",
       "download.sizeLabel": "File Size",
       "download.summaryTitle": "Latest Update Summary",
       "download.loadingSummary":
         "Connecting to the official update server for the latest release notes...",
-      "download.checkingBtn": "Checking official APK link...",
+      "download.checkingBtn": "Preparing official download...",
       "download.downloadNow": "Download Direct APK",
-      "download.openReleasePage": "Open Official Download Page",
+      "download.unavailableBtn": "Download temporarily unavailable",
       "download.sourceNote":
         "Verified official build automatically synced by Witcher Store Games.",
       "updates.tag": "Latest Official Update",
       "updates.title": "What's new in the latest release",
       "updates.subtitle":
-        "Displays only the newest published release automatically with new features, fixes, and direct download link.",
+        "Displays only the newest published release automatically with new features, fixes, and direct download button.",
       "community.tag": "Official Channels",
       "community.title": "Connect with Witcher Store Games",
       "community.subtitle":
@@ -259,6 +279,9 @@
       "community.waChannelTitle": "Official Announcements Channel",
       "community.waChannelDesc":
         "Daily deals and new app release notices as soon as they go live.",
+      "community.cta": "Chat now →",
+      "community.joinCta": "Join now →",
+      "community.followCta": "Follow channel →",
       "footer.copy": "© 2026 Witcher Store Games — Mahmoudi-Tech. All rights reserved.",
       "dynamic.notSpecified": "Not specified",
       "dynamic.noNotes": "No release notes were provided for this release yet.",
@@ -267,15 +290,16 @@
       "dynamic.groupGeneral": "Release Details",
       "dynamic.latestBadge": "Latest",
       "dynamic.downloadThis": "Download APK",
-      "dynamic.viewRelease": "Official Release Page",
-      "dynamic.noApkAlertTitle": "No direct APK file found for this release",
+      "dynamic.noApkAlertTitle": "No installer file is attached to this release yet",
       "dynamic.noApkAlertMsg":
-        "Please check back shortly or open the official download page once the file is uploaded.",
+        "Please tap refresh shortly once the official installer is uploaded.",
       "dynamic.fetchErrorTitle": "Unable to load the latest release right now",
       "dynamic.fetchErrorMsg":
         "The update server may be temporarily unreachable. No mock versions are shown — please retry shortly.",
-      "dynamic.emptyReleases":
-        "No published releases were found yet."
+      "dynamic.emptyReleases": "No published releases were found yet.",
+      "toast.startingDownload": "Starting official APK download...",
+      "toast.preparing": "Preparing the latest release for download...",
+      "toast.unavailable": "Download is temporarily unavailable — tap refresh and retry."
     }
   };
 
@@ -283,6 +307,11 @@
   let loadedReleases = [];
   let lastFetchFailed = false;
   let isLoadingReleases = true;
+
+  // Kept strictly in private closure memory — NEVER rendered into href or DOM text
+  let latestApkUrl = null;
+  let latestApkName = "Witcher-Store-Games.apk";
+  let toastTimer = null;
 
   const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
 
@@ -296,10 +325,46 @@
     }
   }
 
+  function showToast(message) {
+    const toast = document.getElementById("siteToast");
+    const toastText = document.getElementById("siteToastText");
+    if (!toast || !toastText) return;
+    toastText.textContent = message;
+    toast.classList.remove("hidden");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.add("hidden");
+    }, 3200);
+  }
+
+  // Triggers direct file download without ever exposing any URL in HTML or hover tooltip
+  function triggerApkDownload() {
+    if (isLoadingReleases) {
+      showToast(t("toast.preparing"));
+      return;
+    }
+    if (!latestApkUrl || !isSafeHttpsUrl(latestApkUrl)) {
+      showToast(t("toast.unavailable"));
+      const section = document.getElementById("download");
+      if (section) section.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
+    showToast(t("toast.startingDownload"));
+    const tempLink = document.createElement("a");
+    tempLink.href = latestApkUrl;
+    tempLink.setAttribute("download", latestApkName || "Witcher-Store-Games.apk");
+    tempLink.rel = "noopener noreferrer";
+    tempLink.style.display = "none";
+    document.body.appendChild(tempLink);
+    tempLink.click();
+    setTimeout(() => {
+      if (tempLink.parentNode) tempLink.parentNode.removeChild(tempLink);
+    }, 0);
+  }
+
   function normalizeVersion(tag) {
-    return String(tag || "")
-      .trim()
-      .replace(/^v/i, "");
+    return String(tag || "").trim().replace(/^v/i, "");
   }
 
   function formatBytesToMb(bytes) {
@@ -343,8 +408,7 @@
       return isSafeHttpsUrl(url) && (name.endsWith(".apk") || url.toLowerCase().includes(".apk"));
     });
     if (apkAssets.length === 0) return null;
-    const universal = apkAssets.find((a) => /universal|release|official/i.test(a.name || ""));
-    return universal || apkAssets[0];
+    return apkAssets.find((a) => /universal|release|official/i.test(a.name || "")) || apkAssets[0];
   }
 
   function parseReleaseNotes(rawBody) {
@@ -378,7 +442,6 @@
       const stripped = line.replace(/^[-*•]\s+/, "").replace(/\*\*/g, "").trim();
       if (!stripped) continue;
 
-      // Treat short Arabic/English section headers ending with ":" as bucket switches
       if (/[:：]$/.test(stripped) && stripped.length <= 45) {
         sawBullet = false;
         if (/fix|bug|improv|perf|optim|security|إصلاح|اصلاح|تحسين|تسريع|أمان|امان/i.test(stripped)) {
@@ -418,7 +481,6 @@
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS) : null;
     try {
-      // Simple GET with no custom headers avoids CORS preflight issues across browsers
       const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.json();
@@ -432,9 +494,7 @@
       const cachedRaw = safeStorageGet(CACHE_KEY);
       if (!cachedRaw) return null;
       const cached = JSON.parse(cachedRaw);
-      if (cached && Array.isArray(cached.data) && cached.data.length > 0) {
-        return cached;
-      }
+      if (cached && Array.isArray(cached.data) && cached.data.length > 0) return cached;
     } catch {
       // Ignore corrupt cache
     }
@@ -455,7 +515,7 @@
           latest = single;
         }
       } catch {
-        // Fallback to list endpoint (handles repos with prereleases only or transient glitches)
+        // Fallback to list endpoint
       }
 
       if (!latest) {
@@ -472,10 +532,7 @@
       }
       return valid;
     } catch (err) {
-      // Use last verified cached release if temporarily rate-limited or offline
-      if (cached && cached.data.length > 0) {
-        return cached.data;
-      }
+      if (cached && cached.data.length > 0) return cached.data;
       throw err;
     }
   }
@@ -500,7 +557,7 @@
   function renderSummary(container, bodyText) {
     container.textContent = "";
     const parsed = parseReleaseNotes(bodyText);
-    const combined = [...parsed.features, ...parsed.fixes, ...parsed.general];
+    const combined = [...parsed.fixes, ...parsed.features, ...parsed.general];
     if (combined.length === 0) {
       const p = document.createElement("p");
       p.className = "muted-note";
@@ -509,7 +566,7 @@
       return;
     }
     const ul = document.createElement("ul");
-    for (const line of combined.slice(0, 6)) {
+    for (const line of combined.slice(0, 5)) {
       const li = document.createElement("li");
       li.textContent = line;
       ul.appendChild(li);
@@ -519,6 +576,8 @@
 
   function renderReleases() {
     const heroVer = document.getElementById("heroVersionValue");
+    const heroSize = document.getElementById("heroSizeValue");
+    const heroDlLabel = document.getElementById("heroDownloadLabel");
     const statusBadge = document.getElementById("releaseStatusBadge");
     const latestVer = document.getElementById("latestVersionValue");
     const latestBuild = document.getElementById("latestBuildValue");
@@ -533,6 +592,7 @@
     const changelogContainer = document.getElementById("changelogContainer");
 
     if (isLoadingReleases && loadedReleases.length === 0) {
+      latestApkUrl = null;
       statusBadge.textContent = t("download.loadingStatus");
       statusBadge.className = "status-pill";
       summaryBox.textContent = "";
@@ -541,8 +601,7 @@
       loadingP.textContent = t("download.loadingSummary");
       summaryBox.appendChild(loadingP);
       alertBox.classList.add("hidden");
-      dlBtn.classList.add("disabled");
-      dlBtn.setAttribute("aria-disabled", "true");
+      dlBtn.disabled = true;
       dlLabel.textContent = t("download.checkingBtn");
       changelogContainer.textContent = "";
       const skel = document.createElement("div");
@@ -553,7 +612,10 @@
     }
 
     if (lastFetchFailed || loadedReleases.length === 0) {
+      latestApkUrl = null;
       heroVer.textContent = t("dynamic.notSpecified");
+      if (heroSize) heroSize.textContent = t("dynamic.notSpecified");
+      if (heroDlLabel) heroDlLabel.textContent = t("hero.downloadCta");
       latestVer.textContent = t("dynamic.notSpecified");
       latestBuild.textContent = t("dynamic.notSpecified");
       latestDate.textContent = t("dynamic.notSpecified");
@@ -570,10 +632,8 @@
       alertTitle.textContent = lastFetchFailed ? t("dynamic.fetchErrorTitle") : t("download.noApkStatus");
       alertMsg.textContent = lastFetchFailed ? t("dynamic.fetchErrorMsg") : t("dynamic.emptyReleases");
 
-      dlBtn.href = RELEASES_PAGE_URL;
-      dlBtn.classList.remove("disabled");
-      dlBtn.setAttribute("aria-disabled", "false");
-      dlLabel.textContent = t("download.openReleasePage");
+      dlBtn.disabled = true;
+      dlLabel.textContent = t("download.unavailableBtn");
 
       changelogContainer.textContent = "";
       const emptyCard = document.createElement("div");
@@ -591,37 +651,42 @@
     const apk = selectBestApkAsset(latest.assets);
     const buildNum = extractVersionCode(latest.body, latest.name);
     const sizeText = apk ? formatBytesToMb(apk.size) : null;
-    const safeReleaseUrl = isSafeHttpsUrl(latest.html_url) ? latest.html_url : RELEASES_PAGE_URL;
 
     heroVer.textContent = `v${cleanVer}`;
+    if (heroSize) heroSize.textContent = sizeText || t("dynamic.notSpecified");
     latestVer.textContent = `v${cleanVer}`;
     latestBuild.textContent = buildNum || t("dynamic.notSpecified");
     latestDate.textContent = formatDate(latest.published_at || latest.created_at);
     latestSize.textContent = sizeText || t("dynamic.notSpecified");
     renderSummary(summaryBox, latest.body);
 
-    dlBtn.classList.remove("disabled");
-    dlBtn.setAttribute("aria-disabled", "false");
-
     if (apk && isSafeHttpsUrl(apk.browser_download_url)) {
+      latestApkUrl = apk.browser_download_url;
+      latestApkName = apk.name || `Witcher-Store-v${cleanVer}.apk`;
       statusBadge.textContent = t("download.latestStatus");
       statusBadge.className = "status-pill";
-      dlBtn.href = apk.browser_download_url;
+      dlBtn.disabled = false;
       dlLabel.textContent = sizeText
         ? `${t("download.downloadNow")} (v${cleanVer} • ${sizeText})`
         : `${t("download.downloadNow")} (v${cleanVer})`;
+      if (heroDlLabel) {
+        heroDlLabel.textContent = sizeText
+          ? `${t("hero.downloadCta")} • ${sizeText}`
+          : t("hero.downloadCta");
+      }
       alertBox.classList.add("hidden");
     } else {
+      latestApkUrl = null;
       statusBadge.textContent = t("download.noApkStatus");
       statusBadge.className = "status-pill status-warn";
-      dlBtn.href = safeReleaseUrl;
-      dlLabel.textContent = t("download.openReleasePage");
+      dlBtn.disabled = true;
+      dlLabel.textContent = t("download.unavailableBtn");
       alertBox.classList.remove("hidden");
       alertTitle.textContent = t("dynamic.noApkAlertTitle");
       alertMsg.textContent = t("dynamic.noApkAlertMsg");
     }
 
-    // Show ONLY the latest update card
+    // Render ONLY the latest release card (using button, zero visible URLs)
     changelogContainer.textContent = "";
     const card = document.createElement("article");
     card.className = "release-card is-latest";
@@ -694,30 +759,15 @@
       : latest.name || `Witcher Store Games v${cleanVer}`;
     footer.appendChild(metaSpan);
 
-    const actions = document.createElement("div");
-    actions.style.display = "flex";
-    actions.style.flexWrap = "wrap";
-    actions.style.gap = "0.55rem";
-
-    if (apk && isSafeHttpsUrl(apk.browser_download_url)) {
-      const aApk = document.createElement("a");
-      aApk.className = "btn btn-primary btn-sm";
-      aApk.href = apk.browser_download_url;
-      aApk.target = "_blank";
-      aApk.rel = "noopener noreferrer";
-      aApk.textContent = t("dynamic.downloadThis");
-      actions.appendChild(aApk);
-    } else {
-      const aPage = document.createElement("a");
-      aPage.className = "btn btn-outline btn-sm";
-      aPage.href = safeReleaseUrl;
-      aPage.target = "_blank";
-      aPage.rel = "noopener noreferrer";
-      aPage.textContent = t("dynamic.viewRelease");
-      actions.appendChild(aPage);
+    if (latestApkUrl) {
+      const btnApk = document.createElement("button");
+      btnApk.type = "button";
+      btnApk.className = "btn btn-primary btn-sm btn-shine";
+      btnApk.textContent = t("dynamic.downloadThis");
+      btnApk.addEventListener("click", triggerApkDownload);
+      footer.appendChild(btnApk);
     }
 
-    footer.appendChild(actions);
     card.appendChild(footer);
     changelogContainer.appendChild(card);
   }
@@ -778,7 +828,7 @@
           }
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     );
     nodes.forEach((n) => observer.observe(n));
   }
@@ -801,9 +851,109 @@
     });
   }
 
+  function initEmblemTilt() {
+    const stage = document.getElementById("emblemStage");
+    const card = document.getElementById("emblemCard");
+    if (!stage || !card) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    stage.addEventListener("pointermove", (e) => {
+      const rect = stage.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`;
+    });
+
+    stage.addEventListener("pointerleave", () => {
+      card.style.transform = "rotateY(0deg) rotateX(0deg)";
+    });
+  }
+
+  function initSpotlightCards() {
+    document.querySelectorAll(".spotlight-card").forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+    });
+  }
+
+  function initLightbox() {
+    const box = document.getElementById("imageLightbox");
+    const img = document.getElementById("lightboxImg");
+    const caption = document.getElementById("lightboxCaption");
+    const closeBtn = document.getElementById("lightboxCloseBtn");
+    const backdrop = document.getElementById("lightboxBackdrop");
+    if (!box || !img || !caption) return;
+
+    const close = () => {
+      box.classList.add("hidden");
+      img.src = "";
+    };
+
+    document.querySelectorAll("[data-lightbox-src]").forEach((card) => {
+      const open = () => {
+        img.src = card.getAttribute("data-lightbox-src") || "";
+        img.alt = card.getAttribute("data-lightbox-title") || "";
+        caption.textContent = card.getAttribute("data-lightbox-title") || "";
+        box.classList.remove("hidden");
+      };
+      card.addEventListener("click", open);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      });
+    });
+
+    if (closeBtn) closeBtn.addEventListener("click", close);
+    if (backdrop) backdrop.addEventListener("click", close);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !box.classList.contains("hidden")) close();
+    });
+  }
+
+  function initScrollEffects() {
+    const bar = document.getElementById("scrollProgress");
+    const topBtn = document.getElementById("scrollTopBtn");
+
+    const update = () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+      if (bar) bar.style.width = `${pct}%`;
+      if (topBtn) {
+        if (window.scrollY > 420) topBtn.classList.remove("hidden");
+        else topBtn.classList.add("hidden");
+      }
+    };
+
+    window.addEventListener("scroll", update, { passive: true });
+    if (topBtn) {
+      topBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+    update();
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initNavigation();
     initRevealObserver();
+    initEmblemTilt();
+    initSpotlightCards();
+    initLightbox();
+    initScrollEffects();
+
+    document.querySelectorAll(".js-download-trigger").forEach((btn) => {
+      btn.addEventListener("click", triggerApkDownload);
+    });
+
+    const dlBtn = document.getElementById("directApkDownloadBtn");
+    if (dlBtn) {
+      dlBtn.addEventListener("click", triggerApkDownload);
+    }
 
     const langBtn = document.getElementById("langToggleBtn");
     if (langBtn) {
