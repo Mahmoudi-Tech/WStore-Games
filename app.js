@@ -73,10 +73,10 @@
       "showcase.card2Badge": "تسليم سريع",
       "showcase.card2Desc":
         "شحن الجواهر والعروض عبر واجهة بسيطة تدعم إدخال معرف اللاعب وإرفاق الإيصال بأمان.",
-      "showcase.card3Badge": "VIP & Pass",
-      "showcase.card3Title": "بطاقات واشتراكات VIP",
+      "showcase.card3Badge": "Steam & Epic",
+      "showcase.card3Title": "شراء ألعاب Epic و Steam",
       "showcase.card3Desc":
-        "بطاقات الألعاب واشتراكات المواسم مع إمكانية تطبيق أكواد الخصم ومراجعة الطلبات.",
+        "شراء الألعاب الأصلية من متاجر Steam وEpic Games بالإضافة إلى اشتراكات وبطاقات VIP بأسعار مميزة.",
       "showcase.card4Badge": "قسائم فورية",
       "showcase.card4Title": "بطاقات الهدايا والقسائم الرقمية",
       "showcase.card4Desc":
@@ -283,10 +283,10 @@
       "showcase.card2Badge": "Fast Delivery",
       "showcase.card2Desc":
         "Diamond packages and offers with simple Player ID entry and secure receipt verification.",
-      "showcase.card3Badge": "VIP & Pass",
-      "showcase.card3Title": "VIP Cards & Passes",
+      "showcase.card3Badge": "Steam & Epic",
+      "showcase.card3Title": "Buy Epic & Steam Games",
       "showcase.card3Desc":
-        "Seasonal passes and digital gift cards with full discount code support and order review.",
+        "Official PC game purchases on Steam & Epic Games plus seasonal VIP passes and subscriptions at great prices.",
       "showcase.card4Badge": "Instant Vouchers",
       "showcase.card4Title": "Gift Cards & Digital Vouchers",
       "showcase.card4Desc":
