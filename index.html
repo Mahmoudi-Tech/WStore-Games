@@ -65,7 +65,7 @@
   <link rel="preload" href="assets/fonts/tajawal_regular.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/fonts/tajawal_bold.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/images/witcher-logo.png" as="image" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <!-- Scroll Progress Indicator -->
@@ -104,7 +104,8 @@
 
         <nav class="nav-links" id="navLinks" aria-label="Main Navigation">
           <a href="#showcase" data-i18n="nav.showcase">الألعاب والبطاقات</a>
-          <a href="#features" data-i18n="nav.features">المميزات</a>
+          <a href="#discounts" data-i18n="nav.discounts">أكواد الخصم</a>
+          <a href="#track" data-i18n="nav.track">تتبع الطلب</a>
           <a href="#download" data-i18n="nav.download">مركز التحميل</a>
           <a href="#updates" data-i18n="nav.updates">آخر تحديث</a>
           <a href="#community" data-i18n="nav.community">الدعم</a>
@@ -365,6 +366,90 @@
             </div>
           </article>
         </div>
+      </div>
+    </section>
+
+    <!-- Live Discount Codes Section (Auto-synced from Witcher Store Games app) -->
+    <section class="section section-alt" id="discounts">
+      <div class="container">
+        <div class="section-header-row reveal">
+          <div class="section-header section-header-inline">
+            <span class="section-tag" data-i18n="discounts.tag">أكواد الخصم المباشرة</span>
+            <h2 class="section-title" data-i18n="discounts.title">كوبونات وخصومات حصرية محدّثة تلقائياً</h2>
+            <p class="section-subtitle" data-i18n="discounts.subtitle">
+              أي كود خصم فعّال يُضاف من داخل تطبيق Witcher Store Games يظهر هنا تلقائياً — اضغط على نسخ الكود واستخدمه أثناء الشراء.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="btn btn-icon-refresh"
+            id="refreshDiscountsBtn"
+            aria-label="تحديث أكواد الخصم"
+          >
+            <svg class="icon" id="refreshDiscountsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <path d="M21 3v6h-6"></path>
+            </svg>
+            <span data-i18n="discounts.refresh">تحديث الأكواد</span>
+          </button>
+        </div>
+
+        <div id="discountCodesContainer" class="coupons-grid" aria-live="polite">
+          <div class="skeleton-card" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Order Tracking & Official Invoice Section -->
+    <section class="section" id="track">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag" data-i18n="track.tag">تتبع الطلب والفاتورة الرسمية</span>
+          <h2 class="section-title" data-i18n="track.title">اعرف حالة طلبك وخطوات التنفيذ كفاتورة كاملة</h2>
+          <p class="section-subtitle" data-i18n="track.subtitle">
+            أدخل البريد الإلكتروني المستخدم في الطلب أو رقم الطلب لعرض مراحل التنفيذ لحظة بلحظة وتفاصيل الفاتورة الرسمية بشكل آمن.
+          </p>
+        </div>
+
+        <div class="track-console reveal">
+          <form id="orderTrackForm" class="track-form" novalidate>
+            <div class="track-input-wrap">
+              <svg class="track-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input
+                type="text"
+                id="orderTrackInput"
+                class="track-input"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="مثال: example@gmail.com أو #ORD_9876"
+                data-i18n-placeholder="track.placeholder"
+                aria-label="البريد الإلكتروني أو رقم الطلب"
+              />
+              <button
+                type="button"
+                class="track-clear-btn hidden"
+                id="orderTrackClearBtn"
+                aria-label="مسح البحث"
+              >×</button>
+            </div>
+            <button
+              type="submit"
+              class="btn btn-primary btn-lg btn-shine track-submit-btn"
+              id="orderTrackSubmitBtn"
+            >
+              <span data-i18n="track.submit">تتبع الطلب الآن</span>
+            </button>
+          </form>
+
+          <p class="track-privacy-note" data-i18n="track.privacy">
+            حماية خصوصيتك أولاً: يتم البحث بتشفير آمن ولا تُعرض أي كلمات مرور أو أرقام هواتف أو صور إيصالات — يظهر ملخص الفاتورة ومراحل التنفيذ فقط.
+          </p>
+        </div>
+
+        <div id="trackResultsContainer" class="track-results" aria-live="polite"></div>
       </div>
     </section>
 
@@ -645,7 +730,8 @@
       </p>
 
       <div class="footer-links">
-        <a href="#showcase" data-i18n="nav.showcase">الألعاب والبطاقات</a>
+        <a href="#discounts" data-i18n="nav.discounts">أكواد الخصم</a>
+        <a href="#track" data-i18n="nav.track">تتبع الطلب</a>
         <a href="#download" data-i18n="nav.download">مركز التحميل</a>
         <a href="#updates" data-i18n="nav.updates">آخر تحديث</a>
       </div>
@@ -675,6 +761,6 @@
     </svg>
   </button>
 
-  <script src="app.js?v=5" defer></script>
+  <script src="app.js?v=6" defer></script>
 </body>
 </html>
