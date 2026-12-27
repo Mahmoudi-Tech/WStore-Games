@@ -1041,15 +1041,8 @@ button:disabled {
 }
 
 .vault-title {
-  margin: 0.2rem 0 0.15rem;
+  margin: 0.2rem 0 1.25rem;
   font-size: 1.38rem;
-}
-
-.vault-pkg {
-  margin: 0 0 1.25rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  direction: ltr;
 }
 
 .vault-checks {
